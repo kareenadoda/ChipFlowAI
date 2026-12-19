@@ -81,7 +81,8 @@ def test_verified_fix_is_recalled_next_session(tmp_path):
     assert run(ScriptedModel(GOOD), Memory(path))["recalled"] == 0
     model = ScriptedModel(GOOD)
     assert run(model, Memory(path))["recalled"] == 1
-    assert "cnt < duty" in model.prompts[0][1].content
+    assert "cnt < duty" in model.prompts[0][1].content  # while investigating
+    assert "cnt < duty" in model.answers[0]  # and when writing the diagnosis
 
 
 def test_editing_the_testbench_is_refused_with_a_hint():

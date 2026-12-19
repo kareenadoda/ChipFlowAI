@@ -49,9 +49,15 @@ Find the single bug in the design. The testbench and specification are correct.
 
 # Evidence gathered
 {evidence}
-{tried}
+{past}{tried}
 Give your diagnosis. Fix only the one bug, with the smallest possible change. Copy old_code
 exactly from the design above, and include enough of the line for it to be unique."""
+
+PAST = """
+# Bugs confirmed in earlier sessions
+The simulator accepted each of these fixes. They may or may not be related to this failure.
+{fixes}
+"""
 
 TRIED = """
 # Fixes that already failed
@@ -71,6 +77,7 @@ class State(TypedDict):
     tokens: Annotated[int, operator.add]
     tool_calls: Annotated[int, operator.add]
     recalled: int
+    past: str
     tried: Annotated[list[str], operator.add]
 
 
@@ -106,15 +113,18 @@ def build_graph(case: Case, tools: list, model, memory: Memory | None):
         if memory:
             log = await run_tool("run_simulation", {})
             past = memory.recall(f"{case.name} {log}")
-        if past:
-            task += "\n\nBugs confirmed in earlier sessions. They may or may not be related:\n"
-            task += "\n".join(
+        notes = PAST.format(
+            fixes="\n".join(
                 f"- {p['design']}: {p['root_cause']} (`{p['old_code']}` became `{p['new_code']}`)"
                 for p in past
             )
+        )
+        if past:
+            task += "\n" + notes
         return {
             "messages": [SystemMessage(SYSTEM), HumanMessage(task)],
             "recalled": len(past),
+            "past": notes if past else "",
         }
 
     async def investigate(state: State):
@@ -162,6 +172,7 @@ def build_graph(case: Case, tools: list, model, memory: Memory | None):
             design=design,
             log=log,
             evidence="\n\n".join(facts),
+            past=state["past"],
             tried=TRIED.format(fixes="\n".join(state["tried"])) if state["tried"] else "",
         )
         answer = for_attempt(model, attempt).with_structured_output(
@@ -243,7 +254,8 @@ async def run_agent(case: Case, model=None, memory: Memory | None = None, on_ste
     client = MultiServerMCPClient({"chipflow": server})
     state: dict = {
         "messages": [], "diagnosis": None, "result": "", "verified": False,
-        "attempts": 0, "rounds": 0, "tokens": 0, "tool_calls": 0, "recalled": 0, "tried": [],
+        "attempts": 0, "rounds": 0, "tokens": 0, "tool_calls": 0, "recalled": 0,
+        "past": "", "tried": [],
     }  # fmt: skip
     began = time.perf_counter()
     async with client.session("chipflow") as session:

@@ -1,0 +1,654 @@
+{
+  "date": "2026-12-19",
+  "model": "qwen3:8b",
+  "machine": "Darwin arm64",
+  "summary": {
+    "baseline": {
+      "solved": 4,
+      "solved_first_try": 4,
+      "cases": 10,
+      "median_seconds": 11.4,
+      "mean_tokens": 1300,
+      "mean_tool_calls": 0
+    },
+    "retry": {
+      "solved": 5,
+      "solved_first_try": 4,
+      "cases": 10,
+      "median_seconds": 20.8,
+      "mean_tokens": 2912,
+      "mean_tool_calls": 0
+    },
+    "agent": {
+      "solved": 5,
+      "solved_first_try": 4,
+      "cases": 10,
+      "median_seconds": 66.9,
+      "mean_tokens": 14275,
+      "mean_tool_calls": 7.2
+    }
+  },
+  "rows": [
+    {
+      "case": "bcd_adder",
+      "bug_class": "missing condition",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 2303,
+      "seconds": 17.155766208998102,
+      "diagnosis": {
+        "root_cause": "The design fails to correctly handle the case where the binary sum exceeds 9 (i.e., when the sum is 10 or more). The correction step (adding 6) is applied to the raw sum, but the logic for selecting between the raw and fixed sum is incorrect.",
+        "evidence": [
+          "FAIL t=200 ns digit: expected 0 (0x0), got 10 (0xa)",
+          "FAIL t=200 ns cout: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=380 ns digit: expected 0 (0x0), got 10 (0xa)",
+          "FAIL t=380 ns cout: expected 1 (0x1), got 0 (0x0)"
+        ],
+        "old_code": "assign digit = cout ? fixed[3:0] : raw[3:0];",
+        "new_code": "assign digit = fixed[3:0];"
+      },
+      "result": "  note: a=0 b=0 cin=0\nFAIL t=10 ns digit: expected 0 (0x0), got 6 (0x6)\n  note: a=0 b=0 cin=1\nFAIL t=20 ns digit: expected 1 (0x1), got 7 (0x7)\n  note: a=0 b=1 cin=0\nFAIL t=30 ns digit: expected 1 (0x1), got 7 (0x7)\n  note: a=0 b=1 cin=1\nFAIL t=40 ns digit: expected 2 (0x2), got 8 (0x8)\n  note: a=0 b=2 cin=0\nFAIL t=50 ns digit: expected 2 (0x2), got 8 (0x8)\n  note: a=0 b=2 cin=1\nFAIL t=60 ns digit: expected 3 (0x3), got 9 (0x9)\n  note: a=0 b=3 cin=0\nFAIL t=70 ns digit: expected 3 (0x3), got 9 (0x9)\n  note: a=0 b=3 cin=1\nFAIL t=80 ns digit: expected 4 (0x4), got 10 (0xa)\n  note: a=0 b=4 cin=0\n  note: a=0 b=4 cin=1\n  note: a=0 b=5 cin=0\n  note: a=0 b=5 cin=1\n  note: a=0 b=6 cin=0\n  note: a=0 b=6 cin=1\n  note: a=0 b=7 cin=0\n  note: a=0 b=7 cin=1\n  note: a=0 b=8 cin=0\n  note: a=0 b=8 cin=1\n  note: a=0 b=9 cin=0\n  note: a=1 b=0 cin=0\n  note: a=1 b=0 cin=1\n  note: a=1 b=1 cin=0\n  note: a=1 b=1 cin=1\n  note: a=1 b=2 cin=0\n  note: a=1 b=2 cin=1\n  note: a=1 b=3 cin=0\n  note: a=1 b=3 cin=1\n  note: a=1 b=4 cin=0\n  note: a=1 b=4 cin=1\n  note: a=1 b=5 cin=0\n  note: a=1 b=5 cin=1\n  note: a=1 b=6 cin=0\n  note: a=1 b=6 cin=1\n  note: a=1 b=7 cin=0\n  note: a=1 b=7 cin=1\n  note: a=1 b=8 cin=0\n  note: a=2 b=0 cin=0\n  note: a=2 b=0 cin=1\n  note: a=2 b=1 cin=0\n  note: a=2 b=1 cin=1\n  note: a=2 b=2 cin=0\n  note: a=2 b=2 cin=1\n  note: a=2 b=3 cin=0\n  note: a=2 b=3 cin=1\n  note: a=2 b=4 cin=0\n  note: a=2 b=4 cin=1\n  note: a=2 b=5 cin=0\n  note: a=2 b=5 cin=1\n  note: a=2 b=6 cin=0\n  note: a=2 b=6 cin=1\n  note: a=2 b=7 cin=0\n  note: a=3 b=0 cin=0\n  note: a=3 b=0 cin=1\n  note: a=3 b=1 cin=0\n  note: a=3 b=1 cin=1\n  note: a=3 b=2 cin=0\n  note: a=3 b=2 cin=1\n  note: a=3 b=3 cin=0\n  note: a=3 b=3 cin=1\n  note: a=3 b=4 cin=0\n  note: a=3 b=4 cin=1\n  note: a=3 b=5 cin=0\n  note: a=3 b=5 cin=1\n  note: a=3 b=6 cin=0\n  note: a=4 b=0 cin=0\n  note: a=4 b=0 cin=1\n  note: a=4 b=1 cin=0\n  note: a=4 b=1 cin=1\n  note: a=4 b=2 cin=0\n  note: a=4 b=2 cin=1\n  note: a=4 b=3 cin=0\n  note: a=4 b=3 cin=1\n  note: a=4 b=4 cin=0\n  note: a=4 b=4 cin=1\n  note: a=4 b=5 cin=0\n  note: a=5 b=0 cin=0\n  note: a=5 b=0 cin=1\n  note: a=5 b=1 cin=0\n  note: a=5 b=1 cin=1\n  note: a=5 b=2 cin=0\n  note: a=5 b=2 cin=1\n  note: a=5 b=3 cin=0\n  note: a=5 b=3 cin=1\n  note: a=5 b=4 cin=0\n  note: a=6 b=0 cin=0\n  note: a=6 b=0 cin=1\n  note: a=6 b=1 cin=0\n  note: a=6 b=1 cin=1\n  note: a=6 b=2 cin=0\n  note: a=6 b=2 cin=1\n  note: a=6 b=3 cin=0\n  note: a=7 b=0 cin=0\n  note: a=7 b=0 cin=1\n  note: a=7 b=1 cin=0\n  note: a=7 b=1 cin=1\n  note: a=7 b=2 cin=0\n  note: a=8 b=0 cin=0\n  note: a=8 b=0 cin=1\n  note: a=8 b=1 cin=0\n  note: a=9 b=0 cin=0\nRESULT: FAIL (184 mismatches)"
+    },
+    {
+      "case": "bcd_adder",
+      "bug_class": "missing condition",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 6880,
+      "seconds": 26.859717542,
+      "diagnosis": {
+        "root_cause": "The design is not correctly handling the case where the binary sum exceeds 9. The correction step (adding 6) is applied to the raw sum, but this is not sufficient for all cases. Specifically, the correction should be applied only when the binary sum exceeds 9, not always.",
+        "evidence": [
+          "For a=0, b=9, cin=1, the binary sum is 10 (0xA), which is greater than 9, but the design outputs 10 (0xA) as digit and 0 as cout.",
+          "For a=1, b=9, cin=1, the binary sum is 11 (0xB), which is greater than 9, but the design outputs 11 (0xB) as digit and 0 as cout."
+        ],
+        "old_code": "assign digit = cout ? fixed[3:0] : raw[3:0];",
+        "new_code": "assign digit = fixed[3:0];"
+      },
+      "result": "  note: a=0 b=0 cin=0\nFAIL t=10 ns digit: expected 0 (0x0), got 6 (0x6)\n  note: a=0 b=0 cin=1\nFAIL t=20 ns digit: expected 1 (0x1), got 7 (0x7)\n  note: a=0 b=1 cin=0\nFAIL t=30 ns digit: expected 1 (0x1), got 7 (0x7)\n  note: a=0 b=1 cin=1\nFAIL t=40 ns digit: expected 2 (0x2), got 8 (0x8)\n  note: a=0 b=2 cin=0\nFAIL t=50 ns digit: expected 2 (0x2), got 8 (0x8)\n  note: a=0 b=2 cin=1\nFAIL t=60 ns digit: expected 3 (0x3), got 9 (0x9)\n  note: a=0 b=3 cin=0\nFAIL t=70 ns digit: expected 3 (0x3), got 9 (0x9)\n  note: a=0 b=3 cin=1\nFAIL t=80 ns digit: expected 4 (0x4), got 10 (0xa)\n  note: a=0 b=4 cin=0\n  note: a=0 b=4 cin=1\n  note: a=0 b=5 cin=0\n  note: a=0 b=5 cin=1\n  note: a=0 b=6 cin=0\n  note: a=0 b=6 cin=1\n  note: a=0 b=7 cin=0\n  note: a=0 b=7 cin=1\n  note: a=0 b=8 cin=0\n  note: a=0 b=8 cin=1\n  note: a=0 b=9 cin=0\n  note: a=1 b=0 cin=0\n  note: a=1 b=0 cin=1\n  note: a=1 b=1 cin=0\n  note: a=1 b=1 cin=1\n  note: a=1 b=2 cin=0\n  note: a=1 b=2 cin=1\n  note: a=1 b=3 cin=0\n  note: a=1 b=3 cin=1\n  note: a=1 b=4 cin=0\n  note: a=1 b=4 cin=1\n  note: a=1 b=5 cin=0\n  note: a=1 b=5 cin=1\n  note: a=1 b=6 cin=0\n  note: a=1 b=6 cin=1\n  note: a=1 b=7 cin=0\n  note: a=1 b=7 cin=1\n  note: a=1 b=8 cin=0\n  note: a=2 b=0 cin=0\n  note: a=2 b=0 cin=1\n  note: a=2 b=1 cin=0\n  note: a=2 b=1 cin=1\n  note: a=2 b=2 cin=0\n  note: a=2 b=2 cin=1\n  note: a=2 b=3 cin=0\n  note: a=2 b=3 cin=1\n  note: a=2 b=4 cin=0\n  note: a=2 b=4 cin=1\n  note: a=2 b=5 cin=0\n  note: a=2 b=5 cin=1\n  note: a=2 b=6 cin=0\n  note: a=2 b=6 cin=1\n  note: a=2 b=7 cin=0\n  note: a=3 b=0 cin=0\n  note: a=3 b=0 cin=1\n  note: a=3 b=1 cin=0\n  note: a=3 b=1 cin=1\n  note: a=3 b=2 cin=0\n  note: a=3 b=2 cin=1\n  note: a=3 b=3 cin=0\n  note: a=3 b=3 cin=1\n  note: a=3 b=4 cin=0\n  note: a=3 b=4 cin=1\n  note: a=3 b=5 cin=0\n  note: a=3 b=5 cin=1\n  note: a=3 b=6 cin=0\n  note: a=4 b=0 cin=0\n  note: a=4 b=0 cin=1\n  note: a=4 b=1 cin=0\n  note: a=4 b=1 cin=1\n  note: a=4 b=2 cin=0\n  note: a=4 b=2 cin=1\n  note: a=4 b=3 cin=0\n  note: a=4 b=3 cin=1\n  note: a=4 b=4 cin=0\n  note: a=4 b=4 cin=1\n  note: a=4 b=5 cin=0\n  note: a=5 b=0 cin=0\n  note: a=5 b=0 cin=1\n  note: a=5 b=1 cin=0\n  note: a=5 b=1 cin=1\n  note: a=5 b=2 cin=0\n  note: a=5 b=2 cin=1\n  note: a=5 b=3 cin=0\n  note: a=5 b=3 cin=1\n  note: a=5 b=4 cin=0\n  note: a=6 b=0 cin=0\n  note: a=6 b=0 cin=1\n  note: a=6 b=1 cin=0\n  note: a=6 b=1 cin=1\n  note: a=6 b=2 cin=0\n  note: a=6 b=2 cin=1\n  note: a=6 b=3 cin=0\n  note: a=7 b=0 cin=0\n  note: a=7 b=0 cin=1\n  note: a=7 b=1 cin=0\n  note: a=7 b=1 cin=1\n  note: a=7 b=2 cin=0\n  note: a=8 b=0 cin=0\n  note: a=8 b=0 cin=1\n  note: a=8 b=1 cin=0\n  note: a=9 b=0 cin=0\nRESULT: FAIL (184 mismatches)"
+    },
+    {
+      "case": "bcd_adder",
+      "bug_class": "missing condition",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 9,
+      "tokens": 30114,
+      "seconds": 116.23163320800086,
+      "diagnosis": {
+        "root_cause": "The `fixed` signal is not correctly computed. The correction logic is missing the condition that adds 6 only when the binary sum exceeds 9. The current code adds 6 to the raw sum regardless of whether it overflows, which is incorrect for BCD addition.",
+        "evidence": [
+          "The testbench shows that for inputs like `a=0 b=9 cin=1`, the raw sum is 10 (binary), which is correct, but the fixed sum is 16 (binary), which is incorrect for BCD.",
+          "The `fixed` signal should only add 6 when the raw sum exceeds 9 (i.e., when `raw[3:0] > 9`), not always."
+        ],
+        "old_code": "  wire [4:0] fixed = raw + 5'd6;",
+        "new_code": "  wire [4:0] fixed = (raw[3:0] > 9) ? (raw + 5'd6) : raw;"
+      },
+      "result": "  note: a=0 b=9 cin=1\nFAIL t=200 ns digit: expected 0 (0x0), got 10 (0xa)\nFAIL t=200 ns cout: expected 1 (0x1), got 0 (0x0)\n  note: a=1 b=8 cin=1\nFAIL t=380 ns digit: expected 0 (0x0), got 10 (0xa)\nFAIL t=380 ns cout: expected 1 (0x1), got 0 (0x0)\n  note: a=1 b=9 cin=0\nFAIL t=390 ns digit: expected 0 (0x0), got 10 (0xa)\nFAIL t=390 ns cout: expected 1 (0x1), got 0 (0x0)\n  note: a=1 b=9 cin=1\nFAIL t=400 ns digit: expected 1 (0x1), got 11 (0xb)\nFAIL t=400 ns cout: expected 1 (0x1), got 0 (0x0)\n  note: a=2 b=7 cin=1\n  note: a=2 b=8 cin=0\n  note: a=2 b=8 cin=1\n  note: a=2 b=9 cin=0\n  note: a=2 b=9 cin=1\n  note: a=3 b=6 cin=1\n  note: a=3 b=7 cin=0\n  note: a=3 b=7 cin=1\n  note: a=3 b=8 cin=0\n  note: a=3 b=8 cin=1\n  note: a=3 b=9 cin=0\n  note: a=3 b=9 cin=1\n  note: a=4 b=5 cin=1\n  note: a=4 b=6 cin=0\n  note: a=4 b=6 cin=1\n  note: a=4 b=7 cin=0\n  note: a=4 b=7 cin=1\n  note: a=4 b=8 cin=0\n  note: a=4 b=8 cin=1\n  note: a=4 b=9 cin=0\n  note: a=4 b=9 cin=1\n  note: a=5 b=4 cin=1\n  note: a=5 b=5 cin=0\n  note: a=5 b=5 cin=1\n  note: a=5 b=6 cin=0\n  note: a=5 b=6 cin=1\n  note: a=5 b=7 cin=0\n  note: a=5 b=7 cin=1\n  note: a=5 b=8 cin=0\n  note: a=5 b=8 cin=1\n  note: a=5 b=9 cin=0\n  note: a=5 b=9 cin=1\n  note: a=6 b=3 cin=1\n  note: a=6 b=4 cin=0\n  note: a=6 b=4 cin=1\n  note: a=6 b=5 cin=0\n  note: a=6 b=5 cin=1\n  note: a=6 b=6 cin=0\n  note: a=6 b=6 cin=1\n  note: a=6 b=7 cin=0\n  note: a=6 b=7 cin=1\n  note: a=6 b=8 cin=0\n  note: a=6 b=8 cin=1\n  note: a=6 b=9 cin=0\n  note: a=6 b=9 cin=1\n  note: a=7 b=2 cin=1\n  note: a=7 b=3 cin=0\n  note: a=7 b=3 cin=1\n  note: a=7 b=4 cin=0\n  note: a=7 b=4 cin=1\n  note: a=7 b=5 cin=0\n  note: a=7 b=5 cin=1\n  note: a=7 b=6 cin=0\n  note: a=7 b=6 cin=1\n  note: a=7 b=7 cin=0\n  note: a=7 b=7 cin=1\n  note: a=7 b=8 cin=0\n  note: a=7 b=8 cin=1\n  note: a=7 b=9 cin=0\n  note: a=7 b=9 cin=1\n  note: a=8 b=1 cin=1\n  note: a=8 b=2 cin=0\n  note: a=8 b=2 cin=1\n  note: a=8 b=3 cin=0\n  note: a=8 b=3 cin=1\n  note: a=8 b=4 cin=0\n  note: a=8 b=4 cin=1\n  note: a=8 b=5 cin=0\n  note: a=8 b=5 cin=1\n  note: a=8 b=6 cin=0\n  note: a=8 b=6 cin=1\n  note: a=8 b=7 cin=0\n  note: a=8 b=7 cin=1\n  note: a=8 b=8 cin=0\n  note: a=8 b=8 cin=1\n  note: a=8 b=9 cin=0\n  note: a=8 b=9 cin=1\n  note: a=9 b=0 cin=1\n  note: a=9 b=1 cin=0\n  note: a=9 b=1 cin=1\n  note: a=9 b=2 cin=0\n  note: a=9 b=2 cin=1\n  note: a=9 b=3 cin=0\n  note: a=9 b=3 cin=1\n  note: a=9 b=4 cin=0\n  note: a=9 b=4 cin=1\n  note: a=9 b=5 cin=0\n  note: a=9 b=5 cin=1\n  note: a=9 b=6 cin=0\n  note: a=9 b=6 cin=1\n  note: a=9 b=7 cin=0\n  note: a=9 b=7 cin=1\n  note: a=9 b=8 cin=0\n  note: a=9 b=8 cin=1\n  note: a=9 b=9 cin=0\n  note: a=9 b=9 cin=1\nRESULT: FAIL (184 mismatches)"
+    },
+    {
+      "case": "clock_divider",
+      "bug_class": "off-by-one",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1070,
+      "seconds": 11.449692458001664,
+      "diagnosis": {
+        "root_cause": "The `slow` signal is being toggled only when `cnt == 3`, but the first low phase should last 3 cycles. The `cnt` is being incremented even when `slow` is toggled, which causes the `slow` signal to toggle too early.",
+        "evidence": [
+          "The testbench expects `slow` to be low for the first 3 cycles, but it toggles too early.",
+          "The `cnt` is incremented in the `else` block, which includes the case when `slow` is toggled."
+        ],
+        "old_code": "    else begin\n      cnt <= cnt + 3'd1;\n    end",
+        "new_code": "    else begin\n      cnt <= cnt + 3'd1;\n    end\n    if (cnt == 3'd3) begin\n      cnt <= 3'd0;\n      slow <= ~slow;\n    end"
+      },
+      "result": "FAIL t=50 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=80 ns slow: expected 0 (0x0), got 1 (0x1)\nFAIL t=90 ns slow: expected 0 (0x0), got 1 (0x1)\nFAIL t=110 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=120 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=130 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=140 ns slow: expected 0 (0x0), got 1 (0x1)\nFAIL t=150 ns slow: expected 0 (0x0), got 1 (0x1)\nRESULT: FAIL (24 mismatches)"
+    },
+    {
+      "case": "clock_divider",
+      "bug_class": "off-by-one",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3389,
+      "seconds": 31.906066958006704,
+      "diagnosis": {
+        "root_cause": "The bug is in the logic that toggles the `slow` signal. The current code toggles `slow` when `cnt == 3`, but this happens after the 3 cycles of low, and the first high phase should also be 3 cycles. However, the `slow` signal is toggled only once per full 6-cycle period, and the testbench expects it to be 0 for the first 3 cycles, then 1 for the next 3, and repeat. The issue is that the `slow` signal is not correctly updated after the first toggle.",
+        "evidence": [
+          "FAIL t=50 ns slow: expected 1 (0x1), got 0 (0x0) - The signal is 0 at the start of the first high phase.",
+          "FAIL t=80 ns slow: expected 0 (0x0), got 1 (0x1) - The signal is 3 cycles high, but the testbench expects it to be 0.",
+          "FAIL t=110 ns slow: expected 1 (0x1), got 0 (0x0) - The signal is 0 at the start of the second high phase."
+        ],
+        "old_code": "    else if (cnt == 3'd3) begin\n      cnt  <= 3'd0;\n      slow <= ~slow;\n    end",
+        "new_code": "    else if (cnt == 3'd3) begin\n      cnt  <= 3'd0;\n      slow <= 1'b1;\n    end else if (cnt == 3'd0) begin\n      slow <= 1'b0;\n    end"
+      },
+      "result": "FAIL t=50 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=60 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=70 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=110 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=120 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=130 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=170 ns slow: expected 1 (0x1), got 0 (0x0)\nFAIL t=180 ns slow: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (24 mismatches)"
+    },
+    {
+      "case": "clock_divider",
+      "bug_class": "off-by-one",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 6526,
+      "seconds": 28.367037207994144,
+      "diagnosis": {
+        "root_cause": "The `slow` signal is being toggled only when `cnt == 3'd3`, but the specification requires a 3-cycle low phase followed by a 3-cycle high phase. This means `slow` should toggle every 3 cycles, not every 4 cycles. The counter is counting up to 3 (inclusive), which is 4 cycles, but the toggle should happen after 3 cycles.",
+        "evidence": [
+          "The simulation log shows that `slow` is expected to toggle every 3 cycles, but it is only toggling every 4 cycles.",
+          "The specification says: 'One full period of `slow` lasts 6 cycles of `clk`: 3 cycles low, then 3 cycles high.'",
+          "The reset section says: 'slow starts low, and its first low phase lasts 3 cycles.'"
+        ],
+        "old_code": "else if (cnt == 3'd3) begin\n  cnt  <= 3'd0;\n  slow <= ~slow;\nend",
+        "new_code": "else if (cnt == 3'd2) begin\n  cnt  <= 3'd0;\n  slow <= ~slow;\nend"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "edge_detector",
+      "bug_class": "wrong polarity logic",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1037,
+      "seconds": 10.08337154200126,
+      "diagnosis": {
+        "root_cause": "The `pulse` signal is being set to `sig ^ prev`, which produces a pulse on both rising and falling edges. However, the specification only requires a pulse on a rising edge (low to high).",
+        "evidence": [
+          "The testbench expects `pulse` to be high only when `sig` transitions from low to high.",
+          "The testbench fails at multiple points, indicating that `pulse` is being asserted on transitions that should not trigger a pulse.",
+          "The line `pulse <= sig ^ prev;` is incorrect because it generates a pulse on both rising and falling edges."
+        ],
+        "old_code": "pulse <= sig ^ prev;",
+        "new_code": "pulse <= (prev == 1'b0) && (sig == 1'b1);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "edge_detector",
+      "bug_class": "wrong polarity logic",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1037,
+      "seconds": 7.0799647079984425,
+      "diagnosis": {
+        "root_cause": "The `pulse` signal is being set to `sig ^ prev`, which produces a pulse on both rising and falling edges. However, the specification only requires a pulse on a rising edge (low to high).",
+        "evidence": [
+          "The testbench expects `pulse` to be high only when `sig` transitions from low to high.",
+          "The testbench fails at multiple points, indicating that `pulse` is being asserted on transitions that should not trigger a pulse.",
+          "The line `pulse <= sig ^ prev;` is incorrect because it generates a pulse on both rising and falling edges."
+        ],
+        "old_code": "pulse <= sig ^ prev;",
+        "new_code": "pulse <= (prev == 1'b0) && (sig == 1'b1);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "edge_detector",
+      "bug_class": "wrong polarity logic",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 5339,
+      "seconds": 22.561473667003156,
+      "diagnosis": {
+        "root_cause": "The `pulse` signal is being set to `sig ^ prev` (XOR), which produces a pulse on both rising and falling edges. However, the specification requires a pulse only on rising edges (low to high).",
+        "evidence": [
+          "The simulation log shows that `pulse` is high at multiple times when `sig` is not changing (e.g., t=55 ns, t=75 ns, t=90 ns, etc.).",
+          "The `prev` signal is not being reset properly when `rst` is asserted, leading to incorrect XOR results."
+        ],
+        "old_code": "pulse <= sig ^ prev;",
+        "new_code": "pulse <= (prev == 1'b0) && (sig == 1'b1);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "lfsr4",
+      "bug_class": "wrong feedback tap",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1067,
+      "seconds": 10.611928833001002,
+      "diagnosis": {
+        "root_cause": "The feedback calculation is incorrect. The polynomial is x^4 + x^3 + 1, which means the feedback should be the XOR of state[3] and state[2], not state[3] and state[1].",
+        "evidence": [
+          "The testbench expects the sequence to follow the polynomial x^4 + x^3 + 1, which corresponds to feedback from state[3] and state[2].",
+          "The current feedback calculation is state[3] ^ state[1], which implements the polynomial x^4 + x^2 + 1, not the required one."
+        ],
+        "old_code": "wire feedback = state[3] ^ state[1];",
+        "new_code": "wire feedback = state[3] ^ state[2];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "lfsr4",
+      "bug_class": "wrong feedback tap",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1067,
+      "seconds": 7.594635749999725,
+      "diagnosis": {
+        "root_cause": "The feedback calculation is incorrect. The polynomial is x^4 + x^3 + 1, which means the feedback should be the XOR of state[3] and state[2], not state[3] and state[1].",
+        "evidence": [
+          "The testbench expects the sequence to follow the polynomial x^4 + x^3 + 1, which corresponds to feedback from state[3] and state[2].",
+          "The current feedback calculation is state[3] ^ state[1], which implements the polynomial x^4 + x^2 + 1, not the required one."
+        ],
+        "old_code": "wire feedback = state[3] ^ state[1];",
+        "new_code": "wire feedback = state[3] ^ state[2];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "lfsr4",
+      "bug_class": "wrong feedback tap",
+      "system": "agent",
+      "verified": true,
+      "attempts": 3,
+      "tool_calls": 8,
+      "tokens": 14800,
+      "seconds": 63.56698404200142,
+      "diagnosis": {
+        "root_cause": "The LFSR is not properly shifting the feedback bit into the correct position. The feedback is computed as `state[3] ^ state[1]`, but it should be `state[3] ^ state[0]` to match the expected sequence. However, the testbench is using a different feedback calculation (`m[3] ^ m[2]`), which suggests the feedback logic is incorrect for the intended sequence. The issue is that the feedback is being computed using the wrong bit positions, leading to incorrect state transitions.",
+        "evidence": [
+          "The testbench uses `m = {m[2:0], m[3] ^ m[2]}` to compute the next state, which implies the feedback is between bits 3 and 2.",
+          "The design computes feedback as `state[3] ^ state[1]`, which is incorrect for the sequence expected by the testbench."
+        ],
+        "old_code": "wire feedback = state[3] ^ state[1];",
+        "new_code": "wire feedback = state[3] ^ state[2];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "lifo_stack",
+      "bug_class": "wrong index",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1552,
+      "seconds": 17.432846333998896,
+      "diagnosis": {
+        "root_cause": "The `top_idx` is calculated as `depth[1:0]`, which is incorrect. `depth` is a 3-bit register, and `depth[1:0]` only captures the lower 2 bits. However, the stack has 4 entries, so `depth` can be 0 to 4, and `top_idx` should be `depth[1:0]` only when `depth` is 1 to 4. When `depth` is 0, `top_idx` is 0, which is incorrect because the stack is empty. The correct way to compute `top_idx` is `depth - 1` when `depth > 0`.",
+        "evidence": [
+          "The testbench fails for `top_after_push` and `top_when_full` because `top` is not showing the correct value.",
+          "The `top_idx` is calculated as `depth[1:0]`, which is incorrect for `depth` values of 1 to 4.",
+          "The `top` is assigned from `mem[top_idx]`, but `top_idx` is not correctly computed when `depth` is 1 to 4."
+        ],
+        "old_code": "wire [1:0] top_idx = depth[1:0];",
+        "new_code": "wire [1:0] top_idx = (depth > 0) ? (depth - 1)[1:0] : 2'b00;"
+      },
+      "result": "COMPILE ERROR\ndesign.v:11: syntax error\ndesign.v:11: error: Invalid module item."
+    },
+    {
+      "case": "lifo_stack",
+      "bug_class": "wrong index",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 4646,
+      "seconds": 38.65967125000316,
+      "diagnosis": {
+        "root_cause": "The `top_idx` is computed as `depth[1:0]`, which is incorrect because `depth` is a 3-bit register. `depth[1:0]` only captures the lower 2 bits, which is not sufficient to index the 4-entry stack. The correct index should be `depth - 1` (since indexing starts at 0), or more accurately, `depth[2:0]` to get the full 3-bit depth value and use it as the index.",
+        "evidence": [
+          "FAIL t=30 ns top_after_push: expected 48 (0x30), got X (0xxx)",
+          "FAIL t=40 ns top_after_push: expected 49 (0x31), got X (0xxx)",
+          "FAIL t=50 ns top_after_push: expected 50 (0x32), got X (0xxx)",
+          "FAIL t=60 ns top_after_push: expected 51 (0x33), got 48 (0x30)",
+          "FAIL t=70 ns top_when_full: expected 51 (0x33), got 48 (0x30)",
+          "FAIL t=80 ns top_after_pop: expected 50 (0x32), got 51 (0x33)",
+          "FAIL t=90 ns top_after_pop: expected 49 (0x31), got 50 (0x32)",
+          "FAIL t=100 ns top_after_pop: expected 48 (0x30), got 49 (0x31)"
+        ],
+        "old_code": "wire [1:0] top_idx = depth[1:0];",
+        "new_code": "wire [2:0] top_idx = depth;"
+      },
+      "result": "FAIL t=30 ns top_after_push: expected 48 (0x30), got X (0xxx)\nFAIL t=40 ns top_after_push: expected 49 (0x31), got X (0xxx)\nFAIL t=50 ns top_after_push: expected 50 (0x32), got X (0xxx)\nFAIL t=60 ns top_after_push: expected 51 (0x33), got X (0xxx)\nFAIL t=70 ns top_when_full: expected 51 (0x33), got X (0xxx)\nFAIL t=80 ns top_after_pop: expected 50 (0x32), got 51 (0x33)\nFAIL t=90 ns top_after_pop: expected 49 (0x31), got 50 (0x32)\nFAIL t=100 ns top_after_pop: expected 48 (0x30), got 49 (0x31)\nRESULT: FAIL (8 mismatches)"
+    },
+    {
+      "case": "lifo_stack",
+      "bug_class": "wrong index",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 5977,
+      "seconds": 26.921457500000542,
+      "diagnosis": {
+        "root_cause": "The `top_idx` is incorrectly calculated as `depth[1:0]`, which is the lower 2 bits of `depth`. However, `depth` is the number of elements in the stack, and the index should be `depth - 1` to access the most recently pushed value. The current logic uses the index as `depth[1:0]`, which is incorrect when `depth` exceeds 3.",
+        "evidence": [
+          "At t=55 ns, `depth` is 4, but `top_idx` is 0, which points to the first element instead of the last.",
+          "At t=75 ns, `depth` is 3, but `top_idx` is 3, which is out of bounds for a 4-element array.",
+          "The `top` signal is assigned using `mem[top_idx]`, which is incorrect when `depth` exceeds 3."
+        ],
+        "old_code": "wire [1:0] top_idx = depth[1:0];",
+        "new_code": "wire [1:0] top_idx = depth - 1;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "parity_frame",
+      "bug_class": "missing state clear",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1137,
+      "seconds": 10.745014833002642,
+      "diagnosis": {
+        "root_cause": "The `first` signal is being used to reset `odd` to 0, but it should be used to initialize the parity calculation for the new frame. The `first` signal is high together with the first data bit, and that bit should be included in the parity calculation.",
+        "evidence": [
+          "The testbench expects the first data bit to be included in the parity calculation, but the design is resetting `odd` to 0 and not including the first data bit.",
+          "The testbench's `m` variable correctly includes the first data bit in the parity calculation, but the design's `odd` register does not."
+        ],
+        "old_code": "else if (first)\n      odd <= 1'b0;",
+        "new_code": "else if (first)\n      odd <= din;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "parity_frame",
+      "bug_class": "missing state clear",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1137,
+      "seconds": 7.325259583005391,
+      "diagnosis": {
+        "root_cause": "The `first` signal is being used to reset `odd` to 0, but it should be used to initialize the parity calculation for the new frame. The `first` signal is high together with the first data bit, and that bit should be included in the parity calculation.",
+        "evidence": [
+          "The testbench expects the first data bit to be included in the parity calculation, but the design is resetting `odd` to 0 and not including the first data bit.",
+          "The testbench's `m` variable correctly includes the first data bit in the parity calculation, but the design's `odd` register does not."
+        ],
+        "old_code": "else if (first)\n      odd <= 1'b0;",
+        "new_code": "else if (first)\n      odd <= din;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "parity_frame",
+      "bug_class": "missing state clear",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 7,
+      "tokens": 15037,
+      "seconds": 73.45379012500052,
+      "diagnosis": {
+        "root_cause": "The `first` signal is not being reset after the first bit of a frame, which causes the parity calculation to continue using the previous frame's data.",
+        "evidence": [
+          "The testbench expects `odd` to reset to 0 at the start of each frame (when `first` is high).",
+          "The current code only resets `odd` when `rst` is high or `first` is high, but does not clear `first` after the first bit.",
+          "The `first` signal is declared as a wire, not a register, so it cannot be reset in the always block."
+        ],
+        "old_code": "else if (first)\n      odd <= 1'b0;",
+        "new_code": "else if (first)\n      odd <= 1'b0;\n      first = 1'b0;"
+      },
+      "result": "COMPILE ERROR\ndesign.v:14: syntax error\ndesign.v:15: Syntax in assignment statement l-value."
+    },
+    {
+      "case": "register_file",
+      "bug_class": "missing condition",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1312,
+      "seconds": 11.40174579199811,
+      "diagnosis": {
+        "root_cause": "The register file's zero register (register 0) is not being properly initialized to 0. The `initial` block initializes all registers to 0, but the `assign` statement for `rdata` does not account for the zero register being read.",
+        "evidence": [
+          "The testbench expects register 0 to always read as 0, but it's getting random values like 0x81 and 0xc5.",
+          "The `assign rdata = regs[raddr];` line does not handle the case where `raddr` is 0."
+        ],
+        "old_code": "assign rdata = regs[raddr];",
+        "new_code": "assign rdata = (raddr == 2'd0) ? 8'd0 : regs[raddr];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "register_file",
+      "bug_class": "missing condition",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1312,
+      "seconds": 7.284377250005491,
+      "diagnosis": {
+        "root_cause": "The register file's zero register (register 0) is not being properly initialized to 0. The `initial` block initializes all registers to 0, but the `assign` statement for `rdata` does not account for the zero register being read.",
+        "evidence": [
+          "The testbench expects register 0 to always read as 0, but it's getting random values like 0x81 and 0xc5.",
+          "The `assign rdata = regs[raddr];` line does not handle the case where `raddr` is 0."
+        ],
+        "old_code": "assign rdata = regs[raddr];",
+        "new_code": "assign rdata = (raddr == 2'd0) ? 8'd0 : regs[raddr];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "register_file",
+      "bug_class": "missing condition",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 7467,
+      "seconds": 28.665741249998973,
+      "diagnosis": {
+        "root_cause": "The register file does not properly handle writes to register 0. According to the specification, register 0 should always read as 0 and writes to it should have no effect. However, the current design allows writes to register 0, which is incorrect.",
+        "evidence": [
+          "The testbench is checking register 0 (rdata_r0) and is expecting it to always be 0.",
+          "The simulation log shows that rdata_r0 is not 0, indicating that register 0 is being written to incorrectly.",
+          "The specification explicitly states that register 0 always reads as 0 and writes to it have no effect."
+        ],
+        "old_code": "always @(posedge clk) begin\n  if (we)\n    regs[waddr] <= wdata;\nend",
+        "new_code": "always @(posedge clk) begin\n  if (we && waddr != 0)\n    regs[waddr] <= wdata;\nend"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "rotate_left",
+      "bug_class": "wrong shift amount",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1095,
+      "seconds": 12.004751499996928,
+      "diagnosis": {
+        "root_cause": "The calculation of the `back` signal is incorrect. It should be `4'd7 - amt` instead of `4'd7 - {1'b0, amt}`.",
+        "evidence": [
+          "The testbench expects a left rotation, but the current implementation is not rotating correctly.",
+          "For example, when `amt = 1`, the expected result is `d << 1 | d >> 7` (i.e., `back = 7 - 1 = 6`), but the current code computes `back = 4'd7 - {1'b0, amt} = 4'd7 - 3'd2 = 4'd5`.",
+          "This leads to incorrect shifting and results in the observed mismatches."
+        ],
+        "old_code": "  wire [3:0] back = 4'd7 - {1'b0, amt};",
+        "new_code": "  wire [3:0] back = 4'd7 - amt;"
+      },
+      "result": "FAIL t=20 ns q: expected 3 (0x3), got 2 (0x2)\nFAIL t=30 ns q: expected 6 (0x6), got 4 (0x4)\nFAIL t=40 ns q: expected 12 (0xc), got 8 (0x8)\nFAIL t=50 ns q: expected 24 (0x18), got 16 (0x10)\nFAIL t=60 ns q: expected 48 (0x30), got 32 (0x20)\nFAIL t=70 ns q: expected 96 (0x60), got 64 (0x40)\nFAIL t=80 ns q: expected 192 (0xc0), got 129 (0x81)\nFAIL t=100 ns q: expected 3 (0x3), got 2 (0x2)\nRESULT: FAIL (65 mismatches)"
+    },
+    {
+      "case": "rotate_left",
+      "bug_class": "wrong shift amount",
+      "system": "retry",
+      "verified": true,
+      "attempts": 2,
+      "tool_calls": 0,
+      "tokens": 2211,
+      "seconds": 18.39698983299604,
+      "diagnosis": {
+        "root_cause": "The calculation of `back` is incorrect. `back` should represent the number of bits to shift right, which is `8 - amt`, not `4'd7 - {1'b0, amt}`.",
+        "evidence": [
+          "The testbench expects left rotation, but the current implementation is producing incorrect results for all non-zero `amt` values.",
+          "For `amt = 1`, the expected result is `d << 1 | d >> 7` (i.e., `back = 7`), but the code computes `back = 4'd7 - {1'b0, amt} = 4'd7 - 3'd1 = 4'd6`.",
+          "This causes the right shift to shift by 6 bits instead of 7, which is the correct behavior for a left rotation of 1 bit."
+        ],
+        "old_code": "  wire [3:0] back = 4'd7 - {1'b0, amt};",
+        "new_code": "  wire [3:0] back = 8'd8 - amt;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "rotate_left",
+      "bug_class": "wrong shift amount",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 12,
+      "tokens": 20468,
+      "seconds": 70.30822249999619,
+      "diagnosis": {
+        "root_cause": "The `back` calculation is incorrect. The `amt` is being treated as a 3-bit value, but the rotation logic expects it to be a 3-bit value with proper handling of the shift. The `back` variable is used to determine how many bits to shift right, but the current calculation is incorrect for the left rotation logic.",
+        "evidence": [
+          "The testbench fails for multiple values of `amt`.",
+          "The `back` value is calculated as `4'd7 - {1'b0, amt}` which results in an incorrect shift count.",
+          "The `back` value is used in the right shift operation, which is not properly aligned with the left shift.",
+          "The `back` calculation is missing the correct 3-bit alignment for the shift count."
+        ],
+        "old_code": "wire [3:0] back = 4'd7 - {1'b0, amt};",
+        "new_code": "wire [3:0] back = 4'd7 - {amt, 1'b0};"
+      },
+      "result": "FAIL t=20 ns q: expected 3 (0x3), got 6 (0x6)\nFAIL t=30 ns q: expected 6 (0x6), got 20 (0x14)\nFAIL t=40 ns q: expected 12 (0xc), got 72 (0x48)\nFAIL t=50 ns q: expected 24 (0x18), got 16 (0x10)\nFAIL t=60 ns q: expected 48 (0x30), got 32 (0x20)\nFAIL t=70 ns q: expected 96 (0x60), got 64 (0x40)\nFAIL t=80 ns q: expected 192 (0xc0), got 128 (0x80)\nFAIL t=100 ns q: expected 3 (0x3), got 6 (0x6)\nRESULT: FAIL (66 mismatches)"
+    },
+    {
+      "case": "traffic_light",
+      "bug_class": "wrong state order",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1163,
+      "seconds": 9.769117666997772,
+      "diagnosis": {
+        "root_cause": "The timer is not being reset correctly when transitioning to the yellow light.",
+        "evidence": [
+          "The testbench expects the light to be yellow (2) at certain times, but it's showing red (0) or green (1).",
+          "The yellow light transition is handled in the `YELLOW` case, but the timer is not being reset properly."
+        ],
+        "old_code": "YELLOW:  if (timer == 3'd1) begin light <= RED; timer <= 3'd0; end",
+        "new_code": "YELLOW:  if (timer == 3'd1) begin light <= RED; timer <= 3'd0; end"
+      },
+      "result": "PATCH ERROR: old_code and new_code are the same, so this fix changes nothing"
+    },
+    {
+      "case": "traffic_light",
+      "bug_class": "wrong state order",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3608,
+      "seconds": 23.159008124996035,
+      "diagnosis": {
+        "root_cause": "The timer is not being reset properly when transitioning to the GREEN state.",
+        "evidence": [
+          "The testbench expects the light to be GREEN at time 160 ns, but it shows 0 (RED).",
+          "The GREEN state is supposed to last 5 clocks, but the timer is not being reset properly.",
+          "The code sets `timer <= 3'd0` in the GREEN case when `timer == 3'd4`, but this is incorrect."
+        ],
+        "old_code": "GREEN:   if (timer == 3'd4) begin light <= RED; timer <= 3'd0; end",
+        "new_code": "GREEN:   if (timer == 3'd5) begin light <= RED; timer <= 3'd0; end"
+      },
+      "result": "FAIL t=110 ns light: expected 2 (0x2), got 1 (0x1)\nFAIL t=120 ns light: expected 2 (0x2), got 0 (0x0)\nFAIL t=160 ns light: expected 0 (0x0), got 1 (0x1)\nFAIL t=220 ns light: expected 2 (0x2), got 0 (0x0)\nFAIL t=230 ns light: expected 2 (0x2), got 0 (0x0)\nFAIL t=260 ns light: expected 0 (0x0), got 1 (0x1)\nFAIL t=270 ns light: expected 0 (0x0), got 1 (0x1)\nFAIL t=320 ns light: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (17 mismatches)"
+    },
+    {
+      "case": "traffic_light",
+      "bug_class": "wrong state order",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 8,
+      "tokens": 18700,
+      "seconds": 85.50321900000563,
+      "diagnosis": {
+        "root_cause": "The timer is not being reset correctly when transitioning from GREEN to RED. The timer is incremented before the condition is checked, causing the transition to happen too late.",
+        "evidence": [
+          "The simulation log shows that the light is expected to transition to RED after 4 cycles of GREEN, but it fails to do so.",
+          "The timer is incremented before the condition is checked, so the timer value is not reset to 0 when the transition occurs."
+        ],
+        "old_code": "      case (light)\n        RED:     if (timer == 3'd3) begin light <= GREEN; timer <= 3'd0; end\n        GREEN:   if (timer == 3'd4) begin light <= RED; timer <= 3'd0; end\n        YELLOW:  if (timer == 3'd1) begin light <= RED; timer <= 3'd0; end\n        default: begin light <= RED; timer <= 3'd0; end\n      endcase",
+        "new_code": "      case (light)\n        RED:     if (timer == 3'd3) begin light <= GREEN; timer <= 3'd0; end\n        GREEN:   if (timer == 3'd4) begin light <= RED; timer <= 3'd0; end\n        YELLOW:  if (timer == 3'd1) begin light <= RED; timer <= 3'd0; end\n        default: begin light <= RED; timer <= 3'd0; end\n      endcase"
+      },
+      "result": "PATCH ERROR: old_code and new_code are the same, so this fix changes nothing"
+    },
+    {
+      "case": "watchdog",
+      "bug_class": "wrong priority",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1263,
+      "seconds": 12.365864500003227,
+      "diagnosis": {
+        "root_cause": "The `expired` signal is being set to 1 when `cnt == 3'd4`, but according to the specification, `expired` should only go high after 5 consecutive clocks without a kick. The counter should count up to 4 (i.e., 5 clocks), not 4.",
+        "evidence": [
+          "The testbench expects `expired` to be 0 for the first 5 clocks (before the 5th clock without a kick), but it is being set to 1 on the 5th clock.",
+          "The counter is incremented to 3'd4 on the 5th clock, which triggers `expired <= 1'b1`."
+        ],
+        "old_code": "else if (cnt == 3'd4) begin\n  expired <= 1'b1;\nend",
+        "new_code": "else if (cnt == 3'd5) begin\n  expired <= 1'b1;\nend"
+      },
+      "result": "FAIL t=110 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=120 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=130 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=140 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=150 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=160 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=170 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=180 ns expired: expected 0 (0x0), got 1 (0x1)\nRESULT: FAIL (9 mismatches)"
+    },
+    {
+      "case": "watchdog",
+      "bug_class": "wrong priority",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3838,
+      "seconds": 27.532041459002357,
+      "diagnosis": {
+        "root_cause": "The `expired` signal is being set to 1 when `cnt == 3'd4`, but the specification says that `expired` should go high after 5 consecutive clocks without a kick. The counter is only 3 bits, so it can only count up to 7, and the condition `cnt == 3'd4` is not the correct condition for a 5-clock timeout.",
+        "evidence": [
+          "The testbench shows that `expired` is incorrectly set to 1 at the first few clock cycles.",
+          "The design uses a 3-bit counter, which can only count up to 7 (binary 111)."
+        ],
+        "old_code": "else if (cnt == 3'd4) begin\n      expired <= 1'b1;\n    end",
+        "new_code": "else if (cnt == 3'd5) begin\n      expired <= 1'b1;\n    end"
+      },
+      "result": "FAIL t=110 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=120 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=130 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=140 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=150 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=160 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=170 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=180 ns expired: expected 0 (0x0), got 1 (0x1)\nRESULT: FAIL (9 mismatches)"
+    },
+    {
+      "case": "watchdog",
+      "bug_class": "wrong priority",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 8,
+      "tokens": 18324,
+      "seconds": 107.82158837500174,
+      "diagnosis": {
+        "root_cause": "The `expired` signal is being set to 1 when `cnt == 3'd4`, but according to the specification, `expired` should go high after 5 consecutive clocks without a `kick`. This means `cnt` should reach 5 before `expired` is set.",
+        "evidence": [
+          "The simulation log shows `expired` is set to 1 at t=95 ns when `cnt == 4`.",
+          "The specification says `expired` goes high after 5 consecutive clocks without a `kick`."
+        ],
+        "old_code": "else if (cnt == 3'd4) begin\n  expired <= 1'b1;\nend",
+        "new_code": "else if (cnt == 3'd5) begin\n  expired <= 1'b1;\nend"
+      },
+      "result": "FAIL t=110 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=120 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=130 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=140 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=150 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=160 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=170 ns expired: expected 0 (0x0), got 1 (0x1)\nFAIL t=180 ns expired: expected 0 (0x0), got 1 (0x1)\nRESULT: FAIL (9 mismatches)"
+    }
+  ]
+}
