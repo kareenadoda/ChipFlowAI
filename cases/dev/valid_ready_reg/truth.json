@@ -1,0 +1,7 @@
+{
+  "title": "Valid/ready output register",
+  "bug_class": "handshake violation",
+  "buggy": "else if (out_valid) begin",
+  "fixed": "else if (out_ready) begin",
+  "explanation": "out_valid clears on its own after one cycle without waiting for out_ready, dropping data."
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Saturating adder",
+  "bug_class": "width truncation",
+  "buggy": "wire [7:0] full_sum",
+  "fixed": "wire [8:0] full_sum",
+  "explanation": "The intermediate sum is only 8 bits wide, so the carry is lost and saturation is never detected."
+}

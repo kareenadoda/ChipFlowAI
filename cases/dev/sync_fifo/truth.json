@@ -1,0 +1,7 @@
+{
+  "title": "Synchronous FIFO",
+  "bug_class": "boundary condition",
+  "buggy": "level == 3'd3",
+  "fixed": "level == 3'd4",
+  "explanation": "full is asserted at three entries, so the fourth slot can never be used."
+}

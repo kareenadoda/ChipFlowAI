@@ -1,0 +1,7 @@
+{
+  "title": "Two-way round-robin arbiter",
+  "bug_class": "wrong state update",
+  "buggy": "last  <= last;",
+  "fixed": "last  <= ~last;",
+  "explanation": "The last-granted flag is not updated under contention, so the same requester wins forever."
+}

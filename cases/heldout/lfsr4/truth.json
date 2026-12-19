@@ -1,0 +1,7 @@
+{
+  "title": "Four-bit LFSR",
+  "bug_class": "wrong feedback tap",
+  "buggy": "state[1]",
+  "fixed": "state[2]",
+  "explanation": "The feedback taps bit 1 instead of bit 2, so the sequence is not maximal length."
+}

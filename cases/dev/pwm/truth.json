@@ -1,0 +1,7 @@
+{
+  "title": "PWM generator",
+  "bug_class": "off-by-one",
+  "buggy": "cnt <= duty",
+  "fixed": "cnt < duty",
+  "explanation": "Using <= makes every pulse one clock too long and leaves a glitch pulse at zero duty."
+}

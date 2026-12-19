@@ -1,0 +1,7 @@
+{
+  "title": "Gray code counter",
+  "bug_class": "wrong operator",
+  "buggy": "bin << 1",
+  "fixed": "bin >> 1",
+  "explanation": "The shift goes the wrong way, XORing each bit with the one below instead of the one above."
+}

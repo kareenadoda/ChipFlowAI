@@ -1,0 +1,7 @@
+{
+  "title": "One-digit BCD adder",
+  "bug_class": "missing condition",
+  "buggy": "raw[4]",
+  "fixed": "(raw > 5'd9)",
+  "explanation": "Carry is raised only for sums of 16 or more, so sums from 10 to 15 give an invalid digit."
+}

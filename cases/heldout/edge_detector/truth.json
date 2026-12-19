@@ -1,0 +1,7 @@
+{
+  "title": "Rising edge detector",
+  "bug_class": "wrong polarity logic",
+  "buggy": "sig ^ prev",
+  "fixed": "sig & ~prev",
+  "explanation": "XOR detects both edges, so falling edges also produce a pulse."
+}

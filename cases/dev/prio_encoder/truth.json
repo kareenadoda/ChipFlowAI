@@ -1,0 +1,7 @@
+{
+  "title": "Priority encoder",
+  "bug_class": "priority order",
+  "buggy": "4'b???1: idx = 2'd0;\n      4'b??10: idx = 2'd1;\n      4'b?100: idx = 2'd2;\n      4'b1000: idx = 2'd3;",
+  "fixed": "4'b1???: idx = 2'd3;\n      4'b01??: idx = 2'd2;\n      4'b001?: idx = 2'd1;\n      4'b0001: idx = 2'd0;",
+  "explanation": "The case items give bit 0 the highest priority, the reverse of the specification."
+}

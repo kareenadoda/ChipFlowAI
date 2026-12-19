@@ -1,0 +1,7 @@
+{
+  "title": "Decade counter",
+  "bug_class": "off-by-one",
+  "buggy": "count == 4'd10",
+  "fixed": "count >= 4'd9",
+  "explanation": "The wrap comparison uses 10, so the counter visits an eleventh state before returning to 0."
+}

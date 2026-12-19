@@ -1,0 +1,7 @@
+{
+  "title": "Sequence detector 1011",
+  "bug_class": "wrong state transition",
+  "buggy": "din ? S1 : IDLE",
+  "fixed": "din ? S1 : S10",
+  "explanation": "After a match a 0 sends the machine to IDLE instead of S10, so overlapping matches are missed."
+}

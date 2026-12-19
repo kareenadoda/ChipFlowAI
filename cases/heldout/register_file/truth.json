@@ -1,0 +1,7 @@
+{
+  "title": "Register file with a zero register",
+  "bug_class": "missing condition",
+  "buggy": "if (we)",
+  "fixed": "if (we && waddr != 2'd0)",
+  "explanation": "Writes to register 0 are not blocked, so it stops reading as zero."
+}

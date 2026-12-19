@@ -1,0 +1,7 @@
+{
+  "title": "Eight-bit ALU",
+  "bug_class": "signedness",
+  "buggy": "(a < b)",
+  "fixed": "($signed(a) < $signed(b))",
+  "explanation": "Set-less-than compares unsigned, so negative operands look larger than positive ones."
+}

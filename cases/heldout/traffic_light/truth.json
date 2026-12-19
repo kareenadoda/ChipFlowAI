@@ -1,0 +1,7 @@
+{
+  "title": "Traffic light controller",
+  "bug_class": "wrong state order",
+  "buggy": "(timer == 3'd4) begin light <= RED;",
+  "fixed": "(timer == 3'd4) begin light <= YELLOW;",
+  "explanation": "Green goes straight to red, so the yellow phase is skipped."
+}

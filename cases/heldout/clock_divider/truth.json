@@ -1,0 +1,7 @@
+{
+  "title": "Clock divider by 6",
+  "bug_class": "off-by-one",
+  "buggy": "cnt == 3'd3",
+  "fixed": "cnt == 3'd2",
+  "explanation": "The counter counts 4 cycles per half period instead of 3, so the output divides by 8."
+}

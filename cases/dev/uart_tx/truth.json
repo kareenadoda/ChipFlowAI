@@ -1,0 +1,7 @@
+{
+  "title": "UART transmitter",
+  "bug_class": "bit ordering",
+  "buggy": "3'd7 - idx[2:0]",
+  "fixed": "idx[2:0]",
+  "explanation": "The bit index is reversed, so data goes out most significant bit first."
+}

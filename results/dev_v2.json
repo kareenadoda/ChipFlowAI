@@ -1,0 +1,854 @@
+{
+  "date": "2026-12-19",
+  "model": "qwen3:8b",
+  "machine": "Darwin arm64",
+  "summary": {
+    "baseline": {
+      "solved": 6,
+      "solved_first_try": 6,
+      "cases": 13,
+      "median_seconds": 12.8,
+      "mean_tokens": 1329,
+      "mean_tool_calls": 0
+    },
+    "retry": {
+      "solved": 8,
+      "solved_first_try": 6,
+      "cases": 13,
+      "median_seconds": 21.8,
+      "mean_tokens": 2754,
+      "mean_tool_calls": 0
+    },
+    "agent": {
+      "solved": 7,
+      "solved_first_try": 5,
+      "cases": 13,
+      "median_seconds": 82.3,
+      "mean_tokens": 14620,
+      "mean_tool_calls": 6.9
+    }
+  },
+  "rows": [
+    {
+      "case": "alu_slt",
+      "bug_class": "signedness",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1954,
+      "seconds": 16.644687583000632,
+      "diagnosis": {
+        "root_cause": "The `set-less-than` operation is incorrectly implemented. The Verilog code uses the `<` operator on signed values, but the `a` and `b` inputs are unsigned 8-bit wires. The `sa` and `sb` variables are signed, but the comparison is not being used correctly.",
+        "evidence": [
+          "FAIL t=140 ns y_op5: expected 0 (0x0), got 1 (0x1)",
+          "FAIL t=140 ns zero: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=220 ns y_op5: expected 0 (0x0), got 1 (0x1)",
+          "FAIL t=220 ns zero: expected 1 (0x1), got 0 (0x0)"
+        ],
+        "old_code": "y = (a < b) ? 8'd1 : 8'd0;",
+        "new_code": "y = (sa < sb) ? 8'd1 : 8'd0;"
+      },
+      "result": "COMPILE ERROR\ndesign.v:17: error: Unable to bind wire/reg/memory `sa' in `tb.dut'\ndesign.v:17: error: Unable to bind wire/reg/memory `sb' in `tb.dut'\n2 error(s) during elaboration."
+    },
+    {
+      "case": "alu_slt",
+      "bug_class": "signedness",
+      "system": "retry",
+      "verified": true,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 6021,
+      "seconds": 37.65359737499966,
+      "diagnosis": {
+        "root_cause": "The `set-less-than` operation is incorrectly implemented. The Verilog code uses the `<` operator on signed values, but the `a` and `b` inputs are unsigned. This leads to incorrect comparisons for negative numbers.",
+        "evidence": [
+          "FAIL t=140 ns y_op5: expected 0 (0x0), got 1 (0x1)",
+          "FAIL t=140 ns zero: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=220 ns y_op5: expected 0 (0x0), got 1 (0x1)",
+          "FAIL t=220 ns zero: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=620 ns y_op5: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=620 ns zero: expected 0 (0x0), got 1 (0x1)"
+        ],
+        "old_code": "y = (a < b) ? 8'd1 : 8'd0;",
+        "new_code": "y = (signed'(a) < signed'(b)) ? 8'd1 : 8'd0;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "alu_slt",
+      "bug_class": "signedness",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 6,
+      "tokens": 17844,
+      "seconds": 118.57259008300025,
+      "diagnosis": {
+        "root_cause": "The `zero` signal is incorrectly set to 1 when `y` is zero, but the testbench expects `zero` to be 1 when `a < b`. This is a misunderstanding of the `zero` signal's purpose.",
+        "evidence": [
+          "The testbench expects `zero` to be 1 when `a < b` (e.g., for `a=0x5c` and `b=0xbd`, the expected `zero` is 1, but the actual `zero` is 0).",
+          "The testbench fails for multiple cases where `a < b` but `zero` is 0, indicating the `zero` signal is not reflecting the correct condition."
+        ],
+        "old_code": "assign zero = (y == 8'd0);",
+        "new_code": "assign zero = (a < b);"
+      },
+      "result": "FAIL t=10 ns zero: expected 0 (0x0), got 1 (0x1)\nFAIL t=20 ns zero: expected 0 (0x0), got 1 (0x1)\nFAIL t=30 ns zero: expected 0 (0x0), got 1 (0x1)\nFAIL t=50 ns zero: expected 0 (0x0), got 1 (0x1)\nFAIL t=60 ns zero: expected 1 (0x1), got 0 (0x0)\nFAIL t=70 ns zero: expected 1 (0x1), got 0 (0x0)\nFAIL t=80 ns zero: expected 1 (0x1), got 0 (0x0)\nFAIL t=110 ns zero: expected 0 (0x0), got 1 (0x1)\n  note: op=5 a=0x5c b=0xbd\n  note: op=5 a=0x2 b=0xae\n  note: op=5 a=0xda b=0x65\n  note: op=5 a=0x1c b=0x86\n  note: op=5 a=0x26 b=0xb6\n  note: op=5 a=0xf5 b=0x35\n  note: op=5 a=0x9f b=0x2a\n  note: op=5 a=0xec b=0x18\n  note: op=5 a=0x39 b=0xe5\n  note: op=5 a=0x55 b=0xed\n  note: op=5 a=0xfa b=0x45\n  note: op=5 a=0x8d b=0x52\n  note: op=5 a=0x32 b=0xa2\n  note: op=5 a=0x11 b=0xe8\n  note: op=5 a=0xd9 b=0x20\n  note: op=5 a=0x6e b=0x97\n  note: op=5 a=0x4a b=0xd8\n  note: op=5 a=0xe5 b=0x28\n  note: op=5 a=0xe2 b=0x3c\n  note: op=5 a=0x62 b=0xe4\n  note: op=5 a=0x6a b=0xdc\n  note: op=5 a=0xd4 b=0x59\n  note: op=5 a=0xa1 b=0x4d\n  note: op=5 a=0x1a b=0xc3\n  note: op=5 a=0xab b=0x1b\n  note: op=5 a=0x71 b=0xfb\n  note: op=5 a=0x71 b=0xd7\n  note: op=5 a=0xe8 b=0x74\n  note: op=5 a=0x38 b=0x82\n  note: op=5 a=0x51 b=0x83\nRESULT: FAIL (233 mismatches)"
+    },
+    {
+      "case": "debouncer",
+      "bug_class": "missing reset of counter",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1278,
+      "seconds": 14.593905000001541,
+      "diagnosis": {
+        "root_cause": "The `cnt` register is not being reset when `noisy` changes to match `clean`.",
+        "evidence": [
+          "The testbench expects `clean` to be 0 at the beginning, but it is 1.",
+          "The `cnt` register is not being reset when `noisy` matches `clean`.",
+          "The `cnt` register is only reset when it reaches 3, which is incorrect."
+        ],
+        "old_code": "else if (noisy == clean) begin\n      cnt   <= cnt;\n    end else if (cnt == 3'd3) begin\n      clean <= noisy;\n      cnt   <= 3'd0;\n    end else begin\n      cnt <= cnt + 3'd1;\n    end",
+        "new_code": "else if (noisy == clean) begin\n      cnt   <= 3'd0;\n    end else if (cnt == 3'd3) begin\n      clean <= noisy;\n      cnt   <= 3'd0;\n    end else begin\n      cnt <= cnt + 3'd1;\n    end"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "debouncer",
+      "bug_class": "missing reset of counter",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1278,
+      "seconds": 22.05263479200221,
+      "diagnosis": {
+        "root_cause": "The `cnt` register is not being reset when `noisy` changes to match `clean`.",
+        "evidence": [
+          "The testbench expects `clean` to be 0 at the beginning, but it is 1.",
+          "The `cnt` register is not being reset when `noisy` matches `clean`.",
+          "The `cnt` register is only reset when it reaches 3, which is incorrect."
+        ],
+        "old_code": "else if (noisy == clean) begin\n      cnt   <= cnt;\n    end else if (cnt == 3'd3) begin\n      clean <= noisy;\n      cnt   <= 3'd0;\n    end else begin\n      cnt <= cnt + 3'd1;\n    end",
+        "new_code": "else if (noisy == clean) begin\n      cnt   <= 3'd0;\n    end else if (cnt == 3'd3) begin\n      clean <= noisy;\n      cnt   <= 3'd0;\n    end else begin\n      cnt <= cnt + 3'd1;\n    end"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "debouncer",
+      "bug_class": "missing reset of counter",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 8,
+      "tokens": 19844,
+      "seconds": 96.26394087500375,
+      "diagnosis": {
+        "root_cause": "The `else if (noisy == clean)` condition is incorrectly resetting the counter to its current value (`cnt <= cnt`), which does not reset the counter and allows the `cnt` to remain non-zero. This causes the `clean` signal to be updated too early, before the `noisy` signal has stabilized for 4 clocks.",
+        "evidence": [
+          "The waveform shows `clean` is set to 1 at t=85 ns when `cnt` is 0, which indicates that the condition `noisy == clean` is being triggered when `cnt` is 0.",
+          "The testbench expects `clean` to be 0 during the first few cycles, but it is being set to 1 due to incorrect logic in the `else if (noisy == clean)` block.",
+          "The `else if (noisy == clean)` block should only allow the counter to remain unchanged when `cnt` is not 0, but it is currently allowing the counter to stay at 0, which is not allowed."
+        ],
+        "old_code": "else if (noisy == clean) begin\n  cnt   <= cnt;\nend",
+        "new_code": "else if (noisy == clean && cnt != 3'd0) begin\n  cnt   <= cnt;\nend"
+      },
+      "result": "FAIL t=80 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=90 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=100 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=110 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=120 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=130 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=140 ns clean: expected 0 (0x0), got 1 (0x1)\nFAIL t=150 ns clean: expected 0 (0x0), got 1 (0x1)\nRESULT: FAIL (17 mismatches)"
+    },
+    {
+      "case": "decade_counter",
+      "bug_class": "off-by-one",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1146,
+      "seconds": 9.8585299999977,
+      "diagnosis": {
+        "root_cause": "The condition `count == 4'd10` is incorrect. The count is a 4-bit register, so it can only hold values from 0 to 15. The counter should wrap from 9 to 0, not from 10 to 0.",
+        "evidence": [
+          "FAIL t=140 ns count: expected 0 (0x0), got 10 (0xa)"
+        ],
+        "old_code": "      if (count == 4'd10)\n        count <= 4'd0;",
+        "new_code": "      if (count == 4'd9)\n        count <= 4'd0;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "decade_counter",
+      "bug_class": "off-by-one",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1146,
+      "seconds": 6.200471208998351,
+      "diagnosis": {
+        "root_cause": "The condition `count == 4'd10` is incorrect. The count is a 4-bit register, so it can only hold values from 0 to 15. The counter should wrap from 9 to 0, not from 10 to 0.",
+        "evidence": [
+          "FAIL t=140 ns count: expected 0 (0x0), got 10 (0xa)"
+        ],
+        "old_code": "      if (count == 4'd10)\n        count <= 4'd0;",
+        "new_code": "      if (count == 4'd9)\n        count <= 4'd0;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "decade_counter",
+      "bug_class": "off-by-one",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 4,
+      "tokens": 4172,
+      "seconds": 24.994253750002827,
+      "diagnosis": {
+        "root_cause": "The counter resets when it reaches 10 instead of 9, which is incorrect for a decade counter (0 to 9).",
+        "evidence": [
+          "The simulation log shows the counter resets to 0 when it should be at 9.",
+          "The condition `if (count == 4'd10)` is incorrect because the maximum value of a 4-bit register is 15, and the counter should reset when it reaches 9.",
+          "The line `if (count == 4'd10)` is the source of the bug."
+        ],
+        "old_code": "      if (count == 4'd10)\n        count <= 4'd0;",
+        "new_code": "      if (count == 4'd9)\n        count <= 4'd0;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "gray_counter",
+      "bug_class": "wrong operator",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1249,
+      "seconds": 12.262282042000152,
+      "diagnosis": {
+        "root_cause": "The Gray code is computed incorrectly. The line `assign gray = bin ^ (bin << 1);` computes the Gray code as the XOR of the binary value and its left-shifted version, which is not the correct way to compute Gray code.",
+        "evidence": [
+          "FAIL t=30 ns gray: expected 1 (0x1), got 3 (0x3)",
+          "FAIL t=40 ns gray: expected 3 (0x3), got 6 (0x6)",
+          "FAIL t=50 ns gray: expected 2 (0x2), got 5 (0x5)",
+          "FAIL t=60 ns gray: expected 6 (0x6), got 12 (0xc)"
+        ],
+        "old_code": "assign gray = bin ^ (bin << 1);",
+        "new_code": "assign gray = bin ^ {bin[3], bin[2:0]};"
+      },
+      "result": "FAIL t=30 ns gray: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns bits_changed: expected 1 (0x1), got 0 (0x0)\nFAIL t=40 ns gray: expected 3 (0x3), got 0 (0x0)\nFAIL t=40 ns bits_changed: expected 1 (0x1), got 0 (0x0)\nFAIL t=50 ns gray: expected 2 (0x2), got 0 (0x0)\nFAIL t=50 ns bits_changed: expected 1 (0x1), got 0 (0x0)\nFAIL t=60 ns gray: expected 6 (0x6), got 0 (0x0)\nFAIL t=60 ns bits_changed: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (68 mismatches)"
+    },
+    {
+      "case": "gray_counter",
+      "bug_class": "wrong operator",
+      "system": "retry",
+      "verified": true,
+      "attempts": 2,
+      "tool_calls": 0,
+      "tokens": 2517,
+      "seconds": 17.89206587499939,
+      "diagnosis": {
+        "root_cause": "The Gray code output is computed incorrectly as `bin ^ (bin << 1)`, which produces a standard binary-to-Gray code conversion, but the design is using binary counting and then converting to Gray code. This leads to incorrect Gray code values.",
+        "evidence": [
+          "FAIL t=30 ns gray: expected 1 (0x1), got 3 (0x3)",
+          "FAIL t=40 ns gray: expected 3 (0x3), got 6 (0x6)",
+          "FAIL t=50 ns gray: expected 2 (0x2), got 5 (0x5)",
+          "FAIL t=60 ns gray: expected 6 (0x6), got 12 (0xc)"
+        ],
+        "old_code": "assign gray = bin ^ (bin << 1);",
+        "new_code": "assign gray = {bin[3], bin[3] ^ bin[2], bin[2] ^ bin[1], bin[1] ^ bin[0]};"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "gray_counter",
+      "bug_class": "wrong operator",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 4,
+      "tokens": 3805,
+      "seconds": 16.82291987499775,
+      "diagnosis": {
+        "root_cause": "The design incorrectly uses a left shift (`<< 1`) to convert binary to Gray code. The correct formula requires a right shift (`>> 1`) to ensure that each Gray bit is the XOR of the corresponding binary bit and the one to its left.",
+        "evidence": [
+          "The simulation log shows incorrect Gray code values (e.g., 0x3 instead of 0x1).",
+          "The formula `gray = bin ^ (bin << 1)` is incorrect for binary-to-Gray conversion.",
+          "The correct formula is `gray = bin ^ (bin >> 1)`."
+        ],
+        "old_code": "assign gray = bin ^ (bin << 1);",
+        "new_code": "assign gray = bin ^ (bin >> 1);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "prio_encoder",
+      "bug_class": "priority order",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1500,
+      "seconds": 34.47626174999459,
+      "diagnosis": {
+        "root_cause": "The casez statement in the Verilog code is using wildcards (`?`) in the case pattern, but the priority logic is not correctly implemented. The casez statement is matching the least significant bits first, which is incorrect for a priority encoder that should prioritize the highest-numbered bit.",
+        "evidence": [
+          "The testbench shows that for `req=0011`, the expected `idx` is 1, but the actual `idx` is 0.",
+          "For `req=0101`, the expected `idx` is 2, but the actual `idx` is 0.",
+          "For `req=0110`, the expected `idx` is 2, but the actual `idx` is 1.",
+          "For `req=0111`, the expected `idx` is 2, but the actual `idx` is 0.",
+          "For `req=1001`, the expected `idx` is 3, but the actual `idx` is 0.",
+          "For `req=1010`, the expected `idx` is 3, but the actual `idx` is 1.",
+          "For `req=1011`, the expected `idx` is 3, but the actual `idx` is 0.",
+          "For `req=1100`, the expected `idx` is 3, but the actual `idx` is 2."
+        ],
+        "old_code": "      4'b???1: idx = 2'd0;\n      4'b??10: idx = 2'd1;\n      4'b?100: idx = 2'd2;\n      4'b1000: idx = 2'd3;",
+        "new_code": "      4'b1000: idx = 2'd3;\n      4'b0100: idx = 2'd2;\n      4'b0010: idx = 2'd1;\n      4'b0001: idx = 2'd0;"
+      },
+      "result": "  note: req=0011\nFAIL t=40 ns idx: expected 1 (0x1), got 0 (0x0)\n  note: req=0101\nFAIL t=60 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=0110\nFAIL t=70 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=0111\nFAIL t=80 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=1001\nFAIL t=100 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1010\nFAIL t=110 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1011\nFAIL t=120 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1100\nFAIL t=130 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1101\n  note: req=1110\n  note: req=1111\nRESULT: FAIL (11 mismatches)"
+    },
+    {
+      "case": "prio_encoder",
+      "bug_class": "priority order",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 4268,
+      "seconds": 47.37186712499533,
+      "diagnosis": {
+        "root_cause": "The `casez` statement in the `prio_encoder` module is using `casez` (case with zero) instead of `case` (case with equality). This means the pattern matching is ignoring the lower bits, which is incorrect for priority encoding.",
+        "evidence": [
+          "The testbench is expecting the highest-numbered bit to be selected, but the current code is not matching the required patterns.",
+          "For example, when `req = 4'b0011`, the expected `idx` is 1 (bit 1), but the code is returning 0.",
+          "The `casez` operator ignores the lower bits, so patterns like `4'b???1` match any value ending with 1, including `4'b0001`, which is incorrect for priority encoding."
+        ],
+        "old_code": "casez (req)\n  4'b???1: idx = 2'd0;\n  4'b??10: idx = 2'd1;\n  4'b?100: idx = 2'd2;\n  4'b1000: idx = 2'd3;\n  default: idx = 2'd0;\nendcase",
+        "new_code": "case (req)\n  4'b???1: idx = 2'd0;\n  4'b??10: idx = 2'd1;\n  4'b?100: idx = 2'd2;\n  4'b1000: idx = 2'd3;\n  default: idx = 2'd0;\nendcase"
+      },
+      "result": "  note: req=0010\nFAIL t=30 ns idx: expected 1 (0x1), got 0 (0x0)\n  note: req=0011\nFAIL t=40 ns idx: expected 1 (0x1), got 0 (0x0)\n  note: req=0100\nFAIL t=50 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=0101\nFAIL t=60 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=0110\nFAIL t=70 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=0111\nFAIL t=80 ns idx: expected 2 (0x2), got 0 (0x0)\n  note: req=1001\nFAIL t=100 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1010\nFAIL t=110 ns idx: expected 3 (0x3), got 0 (0x0)\n  note: req=1011\n  note: req=1100\n  note: req=1101\n  note: req=1110\n  note: req=1111\nRESULT: FAIL (13 mismatches)"
+    },
+    {
+      "case": "prio_encoder",
+      "bug_class": "priority order",
+      "system": "agent",
+      "verified": true,
+      "attempts": 3,
+      "tool_calls": 8,
+      "tokens": 18123,
+      "seconds": 98.1861025420003,
+      "diagnosis": {
+        "root_cause": "The `casez` statement is using `4'b???1` to match any 4-bit value ending in `1`, but the priority logic is reversed. The highest priority request is the one with the **leftmost** set bit, not the rightmost. The `casez` statement is matching the **rightmost** bit first, which is incorrect for a priority encoder.",
+        "evidence": [
+          "For `req=0011` (binary 3), the expected `idx` is 1 (0x1), but the design returns 0. This indicates the highest priority bit (bit 1) is not being captured.",
+          "For `req=0101` (binary 5), the expected `idx` is 2 (0x2), but the design returns 0. Again, the second bit (bit 2) is not being captured.",
+          "For `req=0110` (binary 6), the expected `idx` is 2 (0x2), but the design returns 1. The second bit (bit 2) is not being captured.",
+          "For `req=0111` (binary 7), the expected `idx` is 2 (0x2), but the design returns 0. The second bit (bit 2) is not being captured.",
+          "For `req=1001` (binary 9), the expected `idx` is 3 (0x3), but the design returns 0. The third bit (bit 3) is not being captured.",
+          "For `req=1010` (binary 10), the expected `idx` is 3 (0x3), but the design returns 1. The third bit (bit 3) is not being captured.",
+          "For `req=1011` (binary 11), the expected `idx` is 3 (0x3), but the design returns 0. The third bit (bit 3) is not being captured.",
+          "For `req=1100` (binary 12), the expected `idx` is 3 (0x3), but the design returns 2. The third bit (bit 3) is not being captured."
+        ],
+        "old_code": "    casez (req)\n      4'b???1: idx = 2'd0;\n      4'b??10: idx = 2'd1;\n      4'b?100: idx = 2'd2;\n      4'b1000: idx = 2'd3;\n      default: idx = 2'd0;\n    endcase",
+        "new_code": "    casez (req)\n      4'b1??? : idx = 2'd3;\n      4'b?1?? : idx = 2'd2;\n      4'b??1? : idx = 2'd1;\n      4'b???1 : idx = 2'd0;\n      default: idx = 2'd0;\n    endcase"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "pwm",
+      "bug_class": "off-by-one",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1137,
+      "seconds": 12.76398670799972,
+      "diagnosis": {
+        "root_cause": "The `assign out = (cnt <= duty);` line is incorrect. It should be `assign out = (cnt < duty);` because the output should be high for exactly `duty` clocks at the start of the period. The current code sets `out` high for `cnt <= duty`, which includes the 0th clock (when `cnt` is 0), but the specification says the output should be high for `duty` clocks starting at the beginning of the period.",
+        "evidence": [
+          "The testbench expects `high` to be equal to `duty` for each duty cycle, but the output is always one higher than expected.",
+          "For example, when `duty = 0`, the output is high for 1 clock instead of 0.",
+          "This indicates that the condition for setting `out` to high is incorrect."
+        ],
+        "old_code": "assign out = (cnt <= duty);",
+        "new_code": "assign out = (cnt < duty);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "pwm",
+      "bug_class": "off-by-one",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1137,
+      "seconds": 9.052871374995448,
+      "diagnosis": {
+        "root_cause": "The `assign out = (cnt <= duty);` line is incorrect. It should be `assign out = (cnt < duty);` because the output should be high for exactly `duty` clocks at the start of the period. The current code sets `out` high for `cnt <= duty`, which includes the 0th clock (when `cnt` is 0), but the specification says the output should be high for `duty` clocks starting at the beginning of the period.",
+        "evidence": [
+          "The testbench expects `high` to be equal to `duty` for each duty cycle, but the output is always one higher than expected.",
+          "For example, when `duty = 0`, the output is high for 1 clock instead of 0.",
+          "This indicates that the condition for setting `out` to high is incorrect."
+        ],
+        "old_code": "assign out = (cnt <= duty);",
+        "new_code": "assign out = (cnt < duty);"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "pwm",
+      "bug_class": "off-by-one",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 7,
+      "tokens": 14532,
+      "seconds": 82.3292222079981,
+      "diagnosis": {
+        "root_cause": "The `cnt` counter is not reset when the `duty` input changes. This causes the counter to continue incrementing even after the duty cycle has changed, leading to incorrect high cycle counts.",
+        "evidence": [
+          "The testbench sets `duty = d` and then expects `high` to equal `d` after 16 clock cycles.",
+          "However, the `cnt` is not reset when `duty` changes, so it continues counting from its previous value.",
+          "This results in `high` being greater than expected for all cases."
+        ],
+        "old_code": "always @(posedge clk) begin\n  if (rst) cnt <= 4'd0;\n  else     cnt <= cnt + 4'd1;\nend",
+        "new_code": "always @(posedge clk) begin\n  if (rst) cnt <= 4'd0;\n  else if (duty != cnt) cnt <= 4'd0;\n  else     cnt <= cnt + 4'd1;\nend"
+      },
+      "result": "FAIL t=180 ns high_cycles: expected 0 (0x0), got 8 (0x8)\nFAIL t=360 ns high_cycles: expected 1 (0x1), got 16 (0x10)\nFAIL t=540 ns high_cycles: expected 2 (0x2), got 16 (0x10)\nFAIL t=720 ns high_cycles: expected 3 (0x3), got 16 (0x10)\nFAIL t=900 ns high_cycles: expected 4 (0x4), got 16 (0x10)\nFAIL t=1080 ns high_cycles: expected 5 (0x5), got 16 (0x10)\nFAIL t=1260 ns high_cycles: expected 6 (0x6), got 16 (0x10)\nFAIL t=1440 ns high_cycles: expected 7 (0x7), got 16 (0x10)\nRESULT: FAIL (16 mismatches)"
+    },
+    {
+      "case": "rr_arbiter",
+      "bug_class": "wrong state update",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1224,
+      "seconds": 10.778823874999944,
+      "diagnosis": {
+        "root_cause": "The bug is in the `last` register assignment in the `2'b11` case. The `last` register is not being updated correctly during contention.",
+        "evidence": [
+          "In the `2'b11` case, the code sets `last <= last;` which does not change the value of `last`.",
+          "This means that `last` remains the same as before, and the grant does not alternate as required during contention."
+        ],
+        "old_code": "          grant <= last ? 2'b01 : 2'b10;\n          last  <= last;",
+        "new_code": "          grant <= last ? 2'b01 : 2'b10;\n          last  <= ~last;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "rr_arbiter",
+      "bug_class": "wrong state update",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1224,
+      "seconds": 6.926906250002503,
+      "diagnosis": {
+        "root_cause": "The bug is in the `last` register assignment in the `2'b11` case. The `last` register is not being updated correctly during contention.",
+        "evidence": [
+          "In the `2'b11` case, the code sets `last <= last;` which does not change the value of `last`.",
+          "This means that `last` remains the same as before, and the grant does not alternate as required during contention."
+        ],
+        "old_code": "          grant <= last ? 2'b01 : 2'b10;\n          last  <= last;",
+        "new_code": "          grant <= last ? 2'b01 : 2'b10;\n          last  <= ~last;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "rr_arbiter",
+      "bug_class": "wrong state update",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 6,
+      "tokens": 9292,
+      "seconds": 40.53058033299749,
+      "diagnosis": {
+        "root_cause": "The `last` signal is not being toggled when both requests are active (`req = 2'b11`). This causes the grant to not alternate correctly under contention, violating the round-robin arbitration specification.",
+        "evidence": [
+          "The simulation log shows that `grant` is expected to alternate between 1 and 2 under contention, but it remains stuck at 1.",
+          "The `last` signal is not updated in the `2'b11` case, so it doesn't toggle between 0 and 1.",
+          "The specification requires that under constant contention, grants alternate every clock."
+        ],
+        "old_code": "last  <= last;",
+        "new_code": "last  <= ~last;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "sat_adder",
+      "bug_class": "width truncation",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1215,
+      "seconds": 21.87390020800376,
+      "diagnosis": {
+        "root_cause": "The `sum` output is being assigned the lower 8 bits of `full_sum`, but the specification requires the true sum (which may be more than 8 bits) to be compared against 255. The `sum` output should be 8 bits, but the comparison must be done on the full 8-bit sum, not the lower 8 bits.",
+        "evidence": [
+          "The testbench expects `sum` to be 255 when the true sum exceeds 255, but the current code assigns `sum` the lower 8 bits of `full_sum` (which wraps around for overflow).",
+          "The line `assign sum = sat ? 8'd255 : full_sum[7:0];` is incorrect because it uses `full_sum[7:0]` (the lower 8 bits) instead of the full 8-bit value of `full_sum`."
+        ],
+        "old_code": "assign sum = sat ? 8'd255 : full_sum[7:0];",
+        "new_code": "assign sum = sat ? 8'd255 : full_sum;"
+      },
+      "result": "FAIL t=10 ns sum: expected 255 (0xff), got 44 (0x2c)\nFAIL t=10 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns sum: expected 255 (0xff), got 0 (0x0)\nFAIL t=30 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=100 ns sum: expected 255 (0xff), got 121 (0x79)\nFAIL t=100 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=110 ns sum: expected 255 (0xff), got 191 (0xbf)\nFAIL t=110 ns sat: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (194 mismatches)"
+    },
+    {
+      "case": "sat_adder",
+      "bug_class": "width truncation",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3570,
+      "seconds": 27.803285166002752,
+      "diagnosis": {
+        "root_cause": "The bug is in the line: `assign sum = sat ? 8'd255 : full_sum[7:0];`",
+        "evidence": [
+          "The testbench expects the sum to be clamped to 255 when the true sum exceeds 255.",
+          "However, the current code assigns `sum` the 8-bit value of `full_sum`, which wraps around when it overflows.",
+          "The `full_sum` is an 8-bit wire, so it cannot represent values > 255. This causes incorrect results in the sum output."
+        ],
+        "old_code": "assign sum = sat ? 8'd255 : full_sum[7:0];",
+        "new_code": "assign sum = sat ? 8'd255 : full_sum;"
+      },
+      "result": "FAIL t=10 ns sum: expected 255 (0xff), got 44 (0x2c)\nFAIL t=10 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns sum: expected 255 (0xff), got 0 (0x0)\nFAIL t=30 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=100 ns sum: expected 255 (0xff), got 121 (0x79)\nFAIL t=100 ns sat: expected 1 (0x1), got 0 (0x0)\nFAIL t=110 ns sum: expected 255 (0xff), got 191 (0xbf)\nFAIL t=110 ns sat: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (194 mismatches)"
+    },
+    {
+      "case": "sat_adder",
+      "bug_class": "width truncation",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 5131,
+      "seconds": 27.677334791995236,
+      "diagnosis": {
+        "root_cause": "The `full_sum` is an 8-bit wire, which causes overflow when adding two 8-bit numbers. This leads to incorrect saturation detection because the true sum is not represented properly.",
+        "evidence": [
+          "The testbench expects saturation when the true sum exceeds 255, but the `sat` signal remains 0.",
+          "The `sum` output is not clamped to 255 when saturation is expected, indicating that the overflow is not being detected correctly."
+        ],
+        "old_code": "  wire [7:0] full_sum = a + b;",
+        "new_code": "  wire [8:0] full_sum = a + b;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "seq_detect_1011",
+      "bug_class": "wrong state transition",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1263,
+      "seconds": 14.195492208003998,
+      "diagnosis": {
+        "root_cause": "The state transition from S101 to S1011 is incorrect. When the input is 1, it should transition to S1011, but the current code incorrectly transitions to S1011 only when the input is 1, which is correct, but the `found` signal is not being set correctly during the transition.",
+        "evidence": [
+          "The testbench expects `found` to be high when the sequence 1011 is detected, but the current code only sets `found` when the state is S1011, which is correct, but the state transition from S101 to S1011 is not properly handling the overlap case.",
+          "The testbench shows that the expected `found` signal is 1 when the sequence 1011 is detected, but the actual `found` signal is 0, indicating that the state machine is not transitioning correctly to the S1011 state when the sequence is detected."
+        ],
+        "old_code": "      S101:    next = din ? S1011 : S10;",
+        "new_code": "      S101:    next = din ? S1011 : S10;"
+      },
+      "result": "PATCH ERROR: old_code and new_code are the same, so this fix changes nothing"
+    },
+    {
+      "case": "seq_detect_1011",
+      "bug_class": "wrong state transition",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3713,
+      "seconds": 30.923051500001748,
+      "diagnosis": {
+        "root_cause": "The state transition from S101 to S1011 is incorrect. When the fourth bit is 1, it should transition to S1011, but the code incorrectly sets next = din ? S1011 : S10. This causes the found signal to not be asserted correctly.",
+        "evidence": [
+          "The testbench expects found to be high when the last four bits are 1011, but the design fails to set found correctly in this case.",
+          "The line `S101: next = din ? S1011 : S10;` is incorrect because it should transition to S1011 when the fourth bit is 1, not reset to S10."
+        ],
+        "old_code": "S101:    next = din ? S1011 : S10;",
+        "new_code": "S101:    next = din ? S1011 : S101;"
+      },
+      "result": "FAIL t=90 ns found: expected 1 (0x1), got 0 (0x0)\nFAIL t=190 ns found: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (2 mismatches)"
+    },
+    {
+      "case": "seq_detect_1011",
+      "bug_class": "wrong state transition",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 9,
+      "tokens": 21926,
+      "seconds": 99.44529808399966,
+      "diagnosis": {
+        "root_cause": "The state machine fails to detect the sequence `1011` because the transition from `S101` to `S1011` is incorrect. It should transition to `S1011` when the next bit is `1`, but the current logic incorrectly transitions to `S1011` only when the next bit is `1` and the current state is `S101`. However, the `found` signal is not being asserted correctly in the `S1011` state. The `found` signal should be asserted when the sequence is detected, and the state should reset to `IDLE` or a state that allows for the detection of the sequence again.",
+        "evidence": [
+          "The `found` signal is only asserted when the state is `S1011`, which is correct.",
+          "The `found` signal is not being asserted during the `S1011` state because the state machine transitions to `IDLE` immediately after detecting the sequence, which prevents the `found` signal from being asserted for one clock cycle.",
+          "The `found` signal should be asserted for one clock cycle after the sequence `1011` is detected, and the state machine should reset to a state that allows for the detection of the sequence again."
+        ],
+        "old_code": "      S101:    next = din ? S1011 : S10;",
+        "new_code": "      S101:    next = din ? S1011 : S101;"
+      },
+      "result": "FAIL t=90 ns found: expected 1 (0x1), got 0 (0x0)\nFAIL t=190 ns found: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (2 mismatches)"
+    },
+    {
+      "case": "shift_pipeline",
+      "bug_class": "blocking assignment",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1155,
+      "seconds": 11.351358375002746,
+      "diagnosis": {
+        "root_cause": "The bug is that the `s1` register is not being assigned correctly in the non-reset path. In Verilog, `=` is a non-blocking assignment (`<=` is blocking), but `s1 = d;` is a blocking assignment inside the `else` block. This causes `s1` to be assigned immediately, but `s2 <= s1;` and `q <= s2;` are non-blocking and will execute later in the same clock cycle. This leads to incorrect values being passed through the pipeline.",
+        "evidence": [
+          "The testbench expects a 3-stage delay, but the output is incorrect at every cycle.",
+          "The values being output are not matching the expected delayed values, suggesting the pipeline is not functioning as intended."
+        ],
+        "old_code": "s1 = d;",
+        "new_code": "s1 <= d;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "shift_pipeline",
+      "bug_class": "blocking assignment",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1155,
+      "seconds": 7.7701765000019805,
+      "diagnosis": {
+        "root_cause": "The bug is that the `s1` register is not being assigned correctly in the non-reset path. In Verilog, `=` is a non-blocking assignment (`<=` is blocking), but `s1 = d;` is a blocking assignment inside the `else` block. This causes `s1` to be assigned immediately, but `s2 <= s1;` and `q <= s2;` are non-blocking and will execute later in the same clock cycle. This leads to incorrect values being passed through the pipeline.",
+        "evidence": [
+          "The testbench expects a 3-stage delay, but the output is incorrect at every cycle.",
+          "The values being output are not matching the expected delayed values, suggesting the pipeline is not functioning as intended."
+        ],
+        "old_code": "s1 = d;",
+        "new_code": "s1 <= d;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "shift_pipeline",
+      "bug_class": "blocking assignment",
+      "system": "agent",
+      "verified": true,
+      "attempts": 2,
+      "tool_calls": 6,
+      "tokens": 9166,
+      "seconds": 46.00271708299988,
+      "diagnosis": {
+        "root_cause": "The pipeline is not properly delaying the signal by three clock cycles. The issue is that the assignments to `s2` and `q` are not synchronized with the clock edge, leading to incorrect data propagation.",
+        "evidence": [
+          "The simulation log shows that `q` is not delayed by three clock cycles as expected.",
+          "The `read_waveform` shows that `q` is updating too early, indicating that the pipeline stages are not properly synchronized.",
+          "The logic for `s2` and `q` is not using non-blocking assignments (`<=`) in a way that ensures proper clocked behavior."
+        ],
+        "old_code": "s1 = d;\n  s2 <= s1;\n  q  <= s2;",
+        "new_code": "s1 <= d;\n  s2 <= s1;\n  q  <= s2;"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "sync_fifo",
+      "bug_class": "boundary condition",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1545,
+      "seconds": 35.03462737499649,
+      "diagnosis": {
+        "root_cause": "The `level` register is being updated incorrectly. The expression `level <= level + {2'b00, do_wr} - {2'b00, do_rd};` is incorrect because it adds 2 bits to `do_wr` and `do_rd`, which are 1-bit signals. This causes the level to be incremented by 4 instead of 1 when writing and decremented by 4 instead of 1 when reading.",
+        "evidence": [
+          "FAIL t=50 ns full_while_filling: expected 0 (0x0), got 1 (0x1) - The FIFO incorrectly becomes full after 1 write instead of 4.",
+          "FAIL t=60 ns level: expected 4 (0x4), got 3 (0x3) - The level is not being incremented correctly.",
+          "FAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3) - The level is not being incremented correctly after overflow.",
+          "FAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx) - The output is incorrect because the pointer is not updated correctly."
+        ],
+        "old_code": "level <= level + {2'b00, do_wr} - {2'b00, do_rd};",
+        "new_code": "level <= level + do_wr - do_rd;"
+      },
+      "result": "FAIL t=50 ns full_while_filling: expected 0 (0x0), got 1 (0x1)\nFAIL t=60 ns level: expected 4 (0x4), got 3 (0x3)\nFAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3)\nFAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx)\nRESULT: FAIL (4 mismatches)"
+    },
+    {
+      "case": "sync_fifo",
+      "bug_class": "boundary condition",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 4618,
+      "seconds": 38.71421816699876,
+      "diagnosis": {
+        "root_cause": "The `level` register is not being updated correctly. It is being incremented by `do_wr` and decremented by `do_rd`, but the expression `level <= level + {2'b00, do_wr} - {2'b00, do_rd}` is incorrect. The `do_wr` and `do_rd` are 1-bit wires, but they are being treated as 2-bit values by using `{2'b00, do_wr}` and `{2'b00, do_rd}`. This causes the level to be updated incorrectly.",
+        "evidence": [
+          "FAIL t=50 ns full_while_filling: expected 0 (0x0), got 1 (0x1)",
+          "FAIL t=60 ns level: expected 4 (0x4), got 3 (0x3)",
+          "FAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3)",
+          "FAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx)"
+        ],
+        "old_code": "level <= level + {2'b00, do_wr} - {2'b00, do_rd};",
+        "new_code": "level <= level + do_wr - do_rd;"
+      },
+      "result": "FAIL t=50 ns full_while_filling: expected 0 (0x0), got 1 (0x1)\nFAIL t=60 ns level: expected 4 (0x4), got 3 (0x3)\nFAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3)\nFAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx)\nRESULT: FAIL (4 mismatches)"
+    },
+    {
+      "case": "sync_fifo",
+      "bug_class": "boundary condition",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 9,
+      "tokens": 23734,
+      "seconds": 94.66047112500382,
+      "diagnosis": {
+        "root_cause": "The `level` update logic is incorrect. It uses `{2'b00, do_wr}` and `{2'b00, do_rd}` which treat `do_wr` and `do_rd` as 2-bit values, but they are 1-bit signals. This causes incorrect level updates, especially when the FIFO overflows.",
+        "evidence": [
+          "FAIL t=60 ns level: expected 4 (0x4), got 3 (0x3)",
+          "FAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3)",
+          "FAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx)"
+        ],
+        "old_code": "level <= level + {2'b00, do_wr} - {2'b00, do_rd};",
+        "new_code": "level <= level + do_wr - do_rd;"
+      },
+      "result": "FAIL t=50 ns full_while_filling: expected 0 (0x0), got 1 (0x1)\nFAIL t=60 ns level: expected 4 (0x4), got 3 (0x3)\nFAIL t=70 ns level_after_overflow: expected 4 (0x4), got 3 (0x3)\nFAIL t=100 ns dout: expected 163 (0xa3), got X (0xxx)\nRESULT: FAIL (4 mismatches)"
+    },
+    {
+      "case": "uart_tx",
+      "bug_class": "bit ordering",
+      "system": "baseline",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1368,
+      "seconds": 11.79413433400623,
+      "diagnosis": {
+        "root_cause": "The issue is that the data bits are being sent in the wrong order. The design sends the data bits in the order of MSB to LSB, but the specification requires LSB to MSB.",
+        "evidence": [
+          "The testbench expects the data bits to be received in LSB to MSB order, but the design is sending them in MSB to LSB order.",
+          "The line `tx <= hold[3'd7 - idx[2:0]]` is incorrect because it's using `3'd7 - idx[2:0]` which would select MSB to LSB order instead of LSB to MSB."
+        ],
+        "old_code": "tx   <= hold[3'd7 - idx[2:0]];",
+        "new_code": "tx   <= hold[idx[2:0]];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "uart_tx",
+      "bug_class": "bit ordering",
+      "system": "retry",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1368,
+      "seconds": 7.338126499998907,
+      "diagnosis": {
+        "root_cause": "The issue is that the data bits are being sent in the wrong order. The design sends the data bits in the order of MSB to LSB, but the specification requires LSB to MSB.",
+        "evidence": [
+          "The testbench expects the data bits to be received in LSB to MSB order, but the design is sending them in MSB to LSB order.",
+          "The line `tx <= hold[3'd7 - idx[2:0]]` is incorrect because it's using `3'd7 - idx[2:0]` which would select MSB to LSB order instead of LSB to MSB."
+        ],
+        "old_code": "tx   <= hold[3'd7 - idx[2:0]];",
+        "new_code": "tx   <= hold[idx[2:0]];"
+      },
+      "result": "RESULT: PASS"
+    },
+    {
+      "case": "uart_tx",
+      "bug_class": "bit ordering",
+      "system": "agent",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 13,
+      "tokens": 36786,
+      "seconds": 100.24414870799956,
+      "diagnosis": {
+        "root_cause": "The bug is in the indexing of the `hold` register when transmitting the data bits. The current indexing logic is incorrect and results in the bits being transmitted in reverse order.",
+        "evidence": [
+          "The simulation log shows that the received byte is incorrect for all tested cases.",
+          "The waveform data shows that `hold` is correctly set to the data value (e.g., 83 for the first case), but the bits are being transmitted in the wrong order.",
+          "The indexing expression `hold[3'd7 - idx[2:0]]` is incorrect because it uses `idx[2:0]` to get the lower 3 bits of `idx`, which is not necessary since `idx` is a 4-bit counter."
+        ],
+        "old_code": "tx   <= hold[3'd7 - idx[2:0]];",
+        "new_code": "tx   <= hold[7 - idx];"
+      },
+      "result": "FAIL t=110 ns received_byte: expected 83 (0x53), got 202 (0xca)\nFAIL t=220 ns received_byte: expected 112 (0x70), got 14 (0xe)\nFAIL t=330 ns received_byte: expected 141 (0x8d), got 177 (0xb1)\nFAIL t=440 ns received_byte: expected 170 (0xaa), got 85 (0x55)\nFAIL t=550 ns received_byte: expected 199 (0xc7), got 227 (0xe3)\nFAIL t=660 ns received_byte: expected 228 (0xe4), got 39 (0x27)\nRESULT: FAIL (6 mismatches)"
+    },
+    {
+      "case": "valid_ready_reg",
+      "bug_class": "handshake violation",
+      "system": "baseline",
+      "verified": false,
+      "attempts": 1,
+      "tool_calls": 0,
+      "tokens": 1241,
+      "seconds": 10.099914416998217,
+      "diagnosis": {
+        "root_cause": "The `in_ready` signal is incorrectly calculated as `!out_valid || out_ready`, which causes it to be high when it shouldn't be. This leads to incorrect data being accepted into the register.",
+        "evidence": [
+          "FAIL t=40 ns out_valid: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=41 ns in_ready: expected 0 (0x0), got 1 (0x1)"
+        ],
+        "old_code": "assign in_ready = !out_valid || out_ready;",
+        "new_code": "assign in_ready = !out_valid && out_ready;"
+      },
+      "result": "FAIL t=21 ns in_ready: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=40 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=40 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=50 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=50 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=60 ns out_valid: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (120 mismatches)"
+    },
+    {
+      "case": "valid_ready_reg",
+      "bug_class": "handshake violation",
+      "system": "retry",
+      "verified": false,
+      "attempts": 3,
+      "tool_calls": 0,
+      "tokens": 3791,
+      "seconds": 21.791208499998902,
+      "diagnosis": {
+        "root_cause": "The `in_ready` signal is incorrectly computed as `!out_valid || out_ready`, which is the inverse of what it should be. `in_ready` should be high when the register is empty or can accept data (i.e., when `out_valid` is low or `out_ready` is high). The current logic makes `in_ready` low when `out_valid` is high, which is incorrect.",
+        "evidence": [
+          "FAIL t=40 ns out_valid: expected 1 (0x1), got 0 (0x0)",
+          "FAIL t=41 ns in_ready: expected 0 (0x0), got 1 (0x1)"
+        ],
+        "old_code": "assign in_ready = !out_valid || out_ready;",
+        "new_code": "assign in_ready = out_valid || out_ready;"
+      },
+      "result": "FAIL t=21 ns in_ready: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=30 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=40 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=40 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=50 ns out_valid: expected 1 (0x1), got 0 (0x0)\nFAIL t=50 ns out_data: expected 16 (0x10), got 0 (0x0)\nFAIL t=60 ns out_valid: expected 1 (0x1), got 0 (0x0)\nRESULT: FAIL (9 mismatches)"
+    },
+    {
+      "case": "valid_ready_reg",
+      "bug_class": "handshake violation",
+      "system": "agent",
+      "verified": true,
+      "attempts": 1,
+      "tool_calls": 5,
+      "tokens": 5709,
+      "seconds": 38.80807445800019,
+      "diagnosis": {
+        "root_cause": "The `out_valid` signal is not being set correctly when data should be transmitted. The issue is that the `out_valid` signal is not being set to 1 when `in_valid` and `in_ready` are both high, and it is not being held high until the data is acknowledged.",
+        "evidence": [
+          "At t=40 ns, `in_valid` is 0, `in_ready` is 1, but `out_valid` is 0 (expected 1).",
+          "At t=50 ns, `in_valid` is 0, `in_ready` is 1, but `out_valid` is 0 (expected 1).",
+          "At t=60 ns, `in_valid` is 0, `in_ready` is 1, but `out_valid` is 0 (expected 1).",
+          "The `in_ready` signal is 1 when it should be 0, indicating that the output is not ready to receive data."
+        ],
+        "old_code": "always @(posedge clk) begin\n  if (rst) begin\n    out_valid <= 1'b0;\n    out_data  <= 8'd0;\n  end else if (in_valid && in_ready) begin\n    out_valid <= 1'b1;\n    out_data  <= in_data;\n  end else if (out_valid) begin\n    out_valid <= 1'b0;\n  end\nend",
+        "new_code": "always @(posedge clk) begin\n  if (rst) begin\n    out_valid <= 1'b0;\n    out_data  <= 8'd0;\n  end else if (in_valid && in_ready) begin\n    out_valid <= 1'b1;\n    out_data  <= in_data;\n  end else if (out_ready) begin\n    out_valid <= 1'b0;\n  end\nend"
+      },
+      "result": "RESULT: PASS"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Eight-bit rotator",
+  "bug_class": "wrong shift amount",
+  "buggy": "4'd7",
+  "fixed": "4'd8",
+  "explanation": "The wrap-around shift uses 7 - amt instead of 8 - amt, so wrapped bits land one place too high."
+}

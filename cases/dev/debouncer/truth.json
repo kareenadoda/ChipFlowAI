@@ -1,0 +1,7 @@
+{
+  "title": "Switch debouncer",
+  "bug_class": "missing reset of counter",
+  "buggy": "cnt   <= cnt;",
+  "fixed": "cnt   <= 3'd0;",
+  "explanation": "The counter is held rather than cleared when the input bounces back, so separate glitches add up."
+}

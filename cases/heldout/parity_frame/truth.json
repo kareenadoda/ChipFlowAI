@@ -1,0 +1,7 @@
+{
+  "title": "Serial parity checker",
+  "bug_class": "missing state clear",
+  "buggy": "else if (first)\n      odd <= 1'b0;",
+  "fixed": "else if (first)\n      odd <= din;",
+  "explanation": "The first bit of every frame is ignored because the parity is cleared instead of loaded with din."
+}

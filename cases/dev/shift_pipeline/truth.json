@@ -1,0 +1,7 @@
+{
+  "title": "Three-stage delay line",
+  "bug_class": "blocking assignment",
+  "buggy": "s1 = d;",
+  "fixed": "s1 <= d;",
+  "explanation": "The first stage uses a blocking assignment, so s2 sees the new s1 in the same cycle and one stage of delay disappears."
+}
