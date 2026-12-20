@@ -1,6 +1,6 @@
 # ChipFlow AI
 
-A stateful agent that debugs failing hardware simulations. Give it a broken Verilog design, its
+A stateful agent that debugs failing hardware simulations, built for HackRU '26. Give it a broken Verilog design, its
 testbench and its specification. It runs the simulation, reads the waveform and the spec, proposes
 a fix, and checks that fix in a real simulator before it reports success.
 
