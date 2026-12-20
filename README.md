@@ -124,4 +124,4 @@ FIXED in 1 attempt(s), 25s, 5977 tokens, 5 tool calls
 | `src/chipflow/baseline.py`, `bench.py` | The comparison systems and the benchmark |
 | `cases/` | 23 broken designs. `truth.json` holds the answer, and no tool exposes it. |
 
-Built in December 2026 with help from Claude Code.
+
